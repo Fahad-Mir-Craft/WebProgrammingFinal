@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Math Behind The Childhood</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="navbarscript.js"></script>
+    <script src="home.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30" height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages" class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30" height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header id="hero">
+        <p class="hero-hello">Hi there, come on in!</p>
+        <h1>The Math Behind The Childhood</h1>
+        <p class="tagline"><em>The secret maths hiding inside the games, worlds and tricks we grew up with.</em></p>
+        <p>I've loved maths for as long as I can remember, but what really hooked me was finding it in the games I
+            played as a kid. The Minecraft mountain you climbed, the dice roll that saved your team, the jump you
+            <em>just</em> made: every one of them is a little piece of maths working quietly in the background. This
+            blog is where I pull those pieces apart, one at a time, and show you how they tick.</p>
+        <p>
+            <a class="button" href="randomness.html">Start reading &rarr;</a>
+            <a class="button" href="form.html">Say hello in the forum</a>
+        </p>
+    </header>
+
+    <main class="home">
+
+        <section id="topics">
+            <h2>Pick an Adventure</h2>
+            <p>Every post takes one thing you've seen in a game, explains the maths behind it like a friend would, and
+                gives you something to play with. Start anywhere you like!</p>
+
+            <article class="topic" id="topic-randomness">
+                <span class="topic-icon">&#x1F3B2;</span>
+                <h3><a href="randomness.html">Computer Randomness</a></h3>
+                <p>Your computer can't roll a dice, so how did it give you that shiny Pok&eacute;mon? Seeds, remainders,
+                    and a number generator you can run yourself.</p>
+            </article>
+
+            <article class="topic" id="topic-delta">
+                <span class="topic-icon">&#x23F1;</span>
+                <h3><a href="delta-time.html">Delta Time</a></h3>
+                <p>Why does a game run at the same speed on a phone and a monster gaming PC? One tiny multiplication,
+                    and a calculator to prove it.</p>
+            </article>
+
+            <article class="topic" id="topic-hashing">
+                <span class="topic-icon">&#x1F511;</span>
+                <h3><a href="hashing.html">Hashing</a></h3>
+                <p>How does a website check your password without ever knowing it? Fingerprints for data, the birthday
+                    surprise, and a hash function you can break.</p>
+            </article>
+
+            <article class="topic" id="topic-perlin">
+                <span class="topic-icon">&#x1F5FB;</span>
+                <h3><a href="perlin-noise.html">Perlin Noise</a></h3>
+                <p>The Oscar-winning maths behind every Minecraft mountain, with a terrain playground and sounds made
+                    entirely out of noise.</p>
+            </article>
+
+            <article class="topic" id="topic-meshes">
+                <span class="topic-icon">&#x1F53A;</span>
+                <h3><a href="3d-meshes.html">3D Meshes</a></h3>
+                <p>Everything you've ever played is made of triangles. Find out why, and how a blocky hero is built from
+                    just 72 of them.</p>
+            </article>
+
+            <article class="topic" id="topic-feel">
+                <span class="topic-icon">&#x1F3AE;</span>
+                <h3><a href="game-feel.html">Game Feel</a></h3>
+                <p>Coyote time, jump buffers and cameras that see the future: the invisible tricks that make
+                    platformers feel amazing.</p>
+            </article>
+        </section>
+
+        <aside id="factBox">
+            <h2>Did You Know?</h2>
+            <p id="fact">Every Minecraft world is calculated from its seed, not stored. Share the seed and your friend
+                gets exactly the same world!</p>
+            <button id="newFact">Another fact!</button>
+        </aside>
+
+        <section id="whatYouGet">
+            <h2>What You'll Find Here</h2>
+            <ul>
+                <li><b>Real maths, told like a story.</b> Formulas, yes, but always with the "why" first.</li>
+                <li><b>Things to play with.</b> A random number generator, a hashing sandbox, a delta time calculator,
+                    a terrain playground and Perlin noise sounds.</li>
+                <li><b>Games you already know.</b> Minecraft, Celeste, Space Invaders, Quake and plenty more.</li>
+                <li><b>A place to talk back.</b> Tell me what you loved (and what fell flat) in the
+                    <a href="form.html">forum</a>.</li>
+            </ul>
+        </section>
+
+        <section class="team" id="team">
+            <h2>Meet the Team</h2>
+            <table class="team-table">
+                <caption>The three group members behind this project</caption>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>ID</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Fahad Mir Mir Mohiuddin Khalil</td>
+                        <td>U25108087</td>
+                    </tr>
+                    <tr>
+                        <td>Sharjeel Yasir Yasir Mehmood</td>
+                        <td>U25107677</td>
+                    </tr>
+                    <tr>
+                        <td>Yusuf El Moslmani</td>
+                        <td>U25107287</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>The Math Behind The Childhood &middot; Web Programming Final Project</p>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Forum</title>
+        <link rel="stylesheet" href="styles.css">
+        <script src="navbarscript.js"></script>
+        <script src="form.js"></script>
+    </head>
+    <body>
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30" height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages" class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30" height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Forum</h1>
+        <p>Tell us what you thought of the website and sign up for our maths newsletter.</p>
+    </header>
+
+        <main class="description">
+
+            <form id="forumForm" action="http://www.deitel.com" method="post">
+                <input type="hidden" name="formName" value="mathsForum">
+
+                <h2>About you</h2>
+
+                <label for="firstname">First name:</label>
+                <input class="field" type="text" id="firstname" name="firstname" size="30" maxlength="30" placeholder="e.g. Muhammad" autocomplete="given-name" autofocus required>
+
+                <label for="lastname">Last name:</label>
+                <input class="field" type="text" id="lastname" name="lastname" size="30" maxlength="30" placeholder="e.g. Shahid" autocomplete="family-name">
+
+                <label for="email">Email address:</label>
+                <input class="field" type="email" id="email" name="email" placeholder="name@example.com" autocomplete="email" required>
+
+                <label for="telephone">Telephone (optional):</label>
+                <input class="field" type="tel" id="telephone" name="telephone" placeholder="+971-50-123-4567" pattern="\+971-[0-9]{2}-[0-9]{3}-[0-9]{4}" title="Format: +971-XX-XXX-XXXX">
+
+                <label for="source">How did you find our website?</label>
+                <input class="field" type="text" id="source" name="source" list="sources" placeholder="Choose or type an answer">
+                <datalist id="sources">
+                    <option value="A friend">
+                    <option value="A teacher">
+                    <option value="Search engine">
+                    <option value="Social media">
+                </datalist>
+
+                <h2>Maths newsletter</h2>
+
+                <p>Would you like to subscribe to the maths newsletter?</p>
+                <label><input type="radio" id="subscribeYes" name="subscribe" value="yes"> Yes, sign me up</label>
+                <label><input type="radio" id="subscribeNo" name="subscribe" value="no" checked> No, thank you</label>
+
+                <div id="newsletterOptions">
+                    <p>Which topics interest you?</p>
+                    <label><input type="checkbox" name="topics" value="randomness"> Computer randomness</label>
+                    <label><input type="checkbox" name="topics" value="noise"> Perlin noise</label>
+                    <label><input type="checkbox" name="topics" value="geometry"> 3D geometry</label>
+                    <label><input type="checkbox" name="topics" value="physics"> Game physics</label>
+
+                    <label for="frequency">How often?</label>
+                    <select class="field" id="frequency" name="frequency">
+                        <option value="weekly">Weekly</option>
+                        <option value="monthly" selected>Monthly</option>
+                    </select>
+                </div>
+
+                <h2>Feedback</h2>
+
+                <label for="page">Which page is your feedback about?</label>
+                <select class="field" id="page" name="page" required>
+                    <option value="">-- Choose a page --</option>
+                    <option value="home">Home</option>
+                    <option value="randomness">Computer Randomness</option>
+                    <option value="delta-time">Delta Time</option>
+                    <option value="hashing">Hashing</option>
+                    <option value="perlin-noise">Perlin Noise</option>
+                    <option value="3d-meshes">3D Meshes</option>
+                    <option value="game-feel">Game Feel</option>
+                </select>
+
+                <label for="visitDate">When did you read it?</label>
+                <input class="field" type="date" id="visitDate" name="visitDate">
+
+                <label for="rating">Rating: <span id="ratingValue">5</span> / 10</label>
+                <input type="range" id="rating" name="rating" min="1" max="10" step="1" value="5">
+
+                <label for="wentWell">What went well?</label>
+                <textarea class="field" id="wentWell" name="wentWell" rows="6" cols="50" maxlength="1000" placeholder="Tell us what you liked"></textarea>
+
+                <label for="couldBeBetter">What could have been better?</label>
+                <textarea class="field" id="couldBeBetter" name="couldBeBetter" rows="6" cols="50" maxlength="1000" placeholder="Tell us what we can improve"></textarea>
+
+                <p id="formMessage"></p>
+
+                <input class="button" type="submit" value="Send">
+                <input class="button" type="reset" value="Clear">
+            </form>
+        </main>
+
+    <footer>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+</body>
+</html>

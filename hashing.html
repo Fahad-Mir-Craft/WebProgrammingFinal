@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset = "utf-8">
+        <title>Hashing: Turning Anything Into a Fingerprint</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="styles.css">
+        <script src="hashing.js" defer></script>
+        <script src="navbarscript.js"></script>
+</head>
+    <body>
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30" height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages" class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30" height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Hashing: Turning Anything Into a Fingerprint</h1>
+        <p><em>Remainders, collisions, the avalanche effect, and how a website checks your password without knowing it.</em></p>
+    </header>
+
+    <main class="description">
+
+        <section>
+            <h2>A Fingerprint for Data</h2>
+            <p>Have you ever made an account for a game, typed your password, and wondered where it actually goes? Here's
+                something that blew my mind the first time I learned it: a well-built website <b>doesn't know your
+                    password</b>. It never stores it. It stores a scrambled <b>fingerprint</b> of it instead, and when you
+                log in, it scrambles what you typed and checks whether the two fingerprints match.</p>
+            <p>That fingerprint is called a <b>hash</b>, and the scrambling recipe is a <b>hash function</b>. A hash
+                function takes <em>any</em> input (a word, a password, a photo, an entire game download) and turns it
+                into a short, fixed-size output. Feed it the same input and you get the same hash, every single time.
+                Change the input and you get a different one. That's the whole idea, and it quietly holds up a huge
+                chunk of the internet. Let's build one!</p>
+        </section>
+
+        <section>
+            <h2>A Hash Function Small Enough to Do by Hand</h2>
+            <p>Let's start with a tiny one. Take a number <i>x</i>, multiply it, add something, then keep only the
+                remainder:</p>
+            <p align="center"><i>h</i>(<i>x</i>) = (7<i>x</i> + 5) mod 3</p>
+            <p>Try it with 12. Seven twelves is 84, plus 5 is 89. Divide 89 by 3 and you get 29 with <b>2 left
+                    over</b>, so <i>h</i>(12) = 2. Whatever number you put in, the answer is always 0, 1 or 2. That's the
+                "mod" doing its job, squeezing an infinite world of inputs into a tiny box of outputs.</p>
+            <p>But now try <i>x</i> = 0. We get 5 mod 3, which is also <b>2</b>! Two different inputs, the same hash.
+                This is called a <b>collision</b>, and here's the beautiful part: collisions are <em>impossible to
+                    avoid</em>. If you have more inputs than outputs, some inputs must share. It's the <b>pigeonhole
+                    principle</b>: put 4 pigeons into 3 holes and at least one hole gets two pigeons. Every hash function
+                ever made has collisions. The good ones just make them incredibly hard to <em>find</em>.</p>
+        </section>
+
+        <section>
+            <h2>The Hash Function on This Page</h2>
+            <p>The sandbox below uses that same recipe on text. Every character on your keyboard secretly has a number
+                (its character code). The letter <b>H</b> is 72 and <b>i</b> is 105. For each character, the sandbox
+                works out</p>
+            <p align="center">(7 &times; code + 5) mod 36</p>
+            <p>and uses the answer to pick one of 36 symbols: the digits 0 to 9 followed by the letters a to z. Let's
+                hash the word <b>Hi</b> by hand:</p>
+            <table>
+                <caption>Hashing "Hi", one character at a time</caption>
+                <thead>
+                    <tr>
+                        <th>Character</th>
+                        <th>Code</th>
+                        <th>7 &times; code + 5</th>
+                        <th>mod 36</th>
+                        <th>Symbol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>H</td><td>72</td><td>509</td><td>5</td><td>5</td></tr>
+                    <tr><td>i</td><td>105</td><td>740</td><td>20</td><td>k</td></tr>
+                </tbody>
+            </table>
+            <p>So "Hi" hashes to <b>5k</b>. Type it into the sandbox and check my maths!</p>
+            <div class = "testing">
+                <label for = "input">Input: </label>
+                <input class="field" type="text" id = "input" name = "input" placeholder = "Type anything, then press Submit">
+                <button id = "submit">Submit</button>
+                <p id = "output"></p>
+            </div>
+            <h3>Now let's break it</h3>
+            <p>Try hashing <b>Hello</b>. You'll get <b>5s55q</b>. Notice anything odd? The <b>H</b> and both
+                <b>l</b>s all turned into a 5! The code for "l" is 108, which is exactly 36 more than 72, so after the
+                "mod 36" they land in the same place. Another collision.</p>
+            <p>Now try <b>hello</b> with a small h. You get <b>ds55q</b>. Only the first symbol changed, because each
+                letter is hashed on its own. That makes our sandbox easy to understand but terrible for security: anyone
+                can work backwards one letter at a time. Real hash functions are built to make that impossible.</p>
+        </section>
+
+        <section>
+            <h2>What Makes a Real Hash Function Great</h2>
+            <p>Professional hash functions like <b>SHA-256</b> (used all over the web) mix every bit of the input into
+                every bit of the output, over and over, in 64 rounds of shuffling. Here are the two words from before:
+            </p>
+            <pre><code>SHA-256("Hello") = 185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969
+SHA-256("hello") = 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824</code></pre>
+            <p>One tiny change, a capital letter, and the <em>entire</em> hash is different. Nothing lines up. This is
+                called the <b>avalanche effect</b>, and it's my favourite property of all. A good hash function should
+                have all of these:</p>
+            <ul>
+                <li><b>Deterministic:</b> the same input always gives the same hash.</li>
+                <li><b>Fixed size:</b> a single letter and a whole movie both give a 256-bit hash (64 hex
+                    characters).</li>
+                <li><b>Avalanche effect:</b> changing one bit of input changes about half the bits of output.</li>
+                <li><b>One-way:</b> given a hash, there's no practical way to work out the input.</li>
+                <li><b>Collision resistant:</b> collisions exist (pigeonholes!), but nobody can find one. SHA-256 has
+                    2<sup>256</sup> possible outputs, roughly 1.16 &times; 10<sup>77</sup>. That's a number with 78
+                    digits!</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>The Birthday Surprise</h2>
+            <p>Here's a puzzle I love. How many people do you need in a room before there's a better than even chance
+                that two of them share a birthday? A lot of people guess about 183, half of 365. The real answer is just <b>23</b>!</p>
+            <p>The trick is that you're not looking for someone who matches <em>you</em>. Any pair will do, and 23
+                people make 253 different pairs. Hash functions face exactly the same maths. If a hash has <i>N</i>
+                possible outputs, you only need to try about &radic;<i>N</i> inputs before a collision is likely. That's
+                why security experts call it the <b>birthday attack</b>, and why real hashes need such enormous
+                outputs: for SHA-256, &radic;(2<sup>256</sup>) is still 2<sup>128</sup>, far more tries than every
+                computer on Earth could manage.</p>
+        </section>
+
+        <section>
+            <h2>Where Hashes Hide</h2>
+            <ul>
+                <li><b>Passwords:</b> websites store the hash, not the password. They also add a random
+                    <b>salt</b> to each password before hashing, so two people with the same password still get
+                    different hashes.</li>
+                <li><b>Checking downloads:</b> game launchers and download sites publish the hash of each file. If even
+                    one byte got corrupted on the way, the hash you calculate won't match.</li>
+                <li><b>Hash tables:</b> to find an item instantly, a program hashes its name and uses
+                    <i>hash</i> mod <i>table size</i> as the slot to put it in. No searching through a list, just jump
+                    straight there. Your game's inventory and save data are almost certainly using one.</li>
+                <li><b>Blockchains:</b> every block stores the hash of the block before it. Change one old block and its
+                    hash changes, which breaks the link to the next block, and the next, all the way up the chain.</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>Conclusion</h2>
+            <p>A hash function is just a recipe for squashing anything into a small, fixed-size fingerprint. Our
+                sandbox does it with one multiply, one add and one remainder, and that's enough to see collisions and
+                the pigeonhole principle in action. Real hash functions take the same idea and mix it so thoroughly that
+                one changed letter sends the whole output tumbling.</p>
+            <blockquote>A good hash is easy to make, impossible to reverse, and different every time you change a single
+                letter.</blockquote>
+            <p>So go back to the sandbox and hunt for more collisions. Can you find two different words that give
+                exactly the same hash? (Hint: think about character codes that are 36 apart.) Have fun!</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>SHA-256 hashes calculated with Python's hashlib library.</p>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+
+</body>
+</html>

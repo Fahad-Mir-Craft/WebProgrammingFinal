@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Meshes: Why Everything You Have Ever Played Is Made of Triangles</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="navbarscript.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30" height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages" class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30" height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>3D Meshes: Why Everything You've Ever Played Is Made of Triangles</h1>
+        <p><em>Planes, barycentric coordinates, and a blocky hero made of 72 triangles.</em></p>
+    </header>
+
+    <main class="description">
+
+        <section>
+            <h2>The Secret Under Every Character</h2>
+            <p>Here's something that blew my mind the first time I learned it. Every 3D character you've ever loved,
+                from Steve in Minecraft to the smoothest hero in a modern blockbuster, is a hollow shell made of <b>flat
+                    triangles</b>. There are no curves and no spheres in there, and nothing is solid. Just thousands (or
+                millions) of tiny flat triangles, stitched edge to edge and angled so that, from where you're sitting,
+                your brain sees a face, a sword or a creeper.</p>
+            <p>That shell is called a <b>mesh</b>. It's built from three kinds of things: <b>vertices</b> (points in
+                space), <b>edges</b> (lines joining two vertices) and <b>faces</b> (the flat polygons the edges
+                enclose). And when it's time to draw, those faces are almost always triangles. Why triangles and not
+                squares, pentagons or hexagons? It comes down to geometry, and the reasons are really satisfying.</p>
+            <p>Before we get into it, spin a mesh around yourself. The demo below shows 3D models drawn as wireframes,
+                so you can see every triangle edge. Drag to rotate it and look how many triangles it takes to fake a
+                smooth surface!</p>
+            <iframe src="https://threejs.org/examples/webgl_materials_wireframe.html" width="760" height="480"
+                title="three.js wireframe material demo" allowfullscreen></iframe>
+            <p><small>Demo: the official three.js "materials / wireframe" example.</small></p>
+        </section>
+
+        <section>
+            <h2>Why Meshes Are Split Into Triangles</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/Dolphin_triangle_mesh.png"
+                    alt="A low poly dolphin made of triangles" width="600">
+                <figcaption>A low-poly dolphin built entirely from triangles.<br>(Image: Chrschn, Wikimedia Commons,
+                    public domain)</figcaption>
+            </figure>
+            <p>Game artists often <em>model</em> with four-sided quads because they're easy to work with. But before
+                anything reaches your graphics card, the mesh is broken down into triangles. Here's why the triangle
+                wins every time:</p>
+
+            <h3>1. Three points are always flat</h3>
+            <p>Through any three points that don't lie on one line, there's <b>exactly one plane</b>. So a triangle is
+                always perfectly flat, guaranteed. A quad has four corners, and if you nudge just one of them up, the
+                shape bends into a "taco". It's no longer flat, and the computer has to guess which way to fold it. Two
+                renderers can guess differently and draw the same quad differently! A triangle never has that problem.
+            </p>
+
+            <h3>2. Triangles are always convex</h3>
+            <p>Every triangle is convex: a line between any two points inside it stays inside. A quad or a pentagon can
+                be concave (a dent) or even cross over itself into a bow-tie. Convex shapes make the "is this pixel
+                inside?" test fast and simple, which matters a lot when you're running it billions of times a second.
+            </p>
+
+            <h3>3. Every polygon can be cut into triangles</h3>
+            <p>Any simple polygon with <i>n</i> vertices can be split into exactly <b><i>n</i> &minus; 2 triangles</b>.
+                That's why the interior angles of a polygon add up to (<i>n</i> &minus; 2) &times; 180&deg;: each
+                triangle brings its own 180&deg;. So triangles are a "universal" shape. If the hardware can draw
+                triangles, it can draw anything.</p>
+            <figure>
+                <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/Triangulation_3-coloring.svg?width=500"
+                    alt="A polygon divided into triangles with coloured vertices" width="340">
+                <figcaption>A polygon triangulated into <i>n</i> &minus; 2 triangles.<br>(Image: David Eppstein,
+                    Wikimedia Commons)</figcaption>
+            </figure>
+
+            <h3>4. Barycentric coordinates</h3>
+            <p>This is the big one. Any point <b>P</b> inside triangle <b>ABC</b> can be written as a weighted mix of
+                its three corners:</p>
+            <p align="center"><b>P</b> = &alpha;<b>A</b> + &beta;<b>B</b> + &gamma;<b>C</b>, &nbsp;&nbsp; where &alpha;
+                + &beta; + &gamma; = 1</p>
+            <p>These weights are called <b>barycentric coordinates</b>, and for any point in a triangle they're
+                <em>unique</em>. If all three are between 0 and 1, the point is inside. Each weight is simply the area
+                of the little triangle opposite that corner, divided by the area of the whole triangle. With a quad
+                there are infinitely many ways to mix four corners to land on the same point, so you lose that
+                uniqueness. Barycentric coordinates let a GPU blend <em>anything</em> stored at the corners (colours,
+                lighting, texture positions) smoothly across the face. You'll see in the next section why that matters
+                so much.</p>
+
+            <h3>Build your own mesh in Python with turtle</h3>
+            <p>You don't need a game engine to see all this in action. The program below uses nothing but Python's
+                built-in <code>turtle</code> module. It builds a <b>torus</b> (a doughnut) as a triangle mesh, rotates
+                it with a bit of trigonometry, projects it from 3D down to your 2D screen, and draws every triangle.
+                Copy it into a file and run it!</p>
+            <pre><code>import turtle
+import math
+
+screen = turtle.Screen()
+screen.bgcolor("black")
+screen.tracer(0)
+
+pen = turtle.Turtle()
+pen.hideturtle()
+pen.color("lime")
+pen.speed(0)
+
+
+def make_torus(big_radius, small_radius, rings, sides):
+    vertices = []
+    for i in range(rings):
+        theta = 2 * math.pi * i / rings
+        for j in range(sides):
+            phi = 2 * math.pi * j / sides
+            x = (big_radius + small_radius * math.cos(phi)) * math.cos(theta)
+            y = small_radius * math.sin(phi)
+            z = (big_radius + small_radius * math.cos(phi)) * math.sin(theta)
+            vertices.append((x, y, z))
+
+    triangles = []
+    for i in range(rings):
+        for j in range(sides):
+            a = i * sides + j
+            b = ((i + 1) % rings) * sides + j
+            c = ((i + 1) % rings) * sides + (j + 1) % sides
+            d = i * sides + (j + 1) % sides
+            triangles.append((a, b, c))
+            triangles.append((a, c, d))
+    return vertices, triangles
+
+
+def rotate(point, angle_x, angle_y):
+    x, y, z = point
+    y, z = (y * math.cos(angle_x) - z * math.sin(angle_x),
+            y * math.sin(angle_x) + z * math.cos(angle_x))
+    x, z = (x * math.cos(angle_y) + z * math.sin(angle_y),
+            -x * math.sin(angle_y) + z * math.cos(angle_y))
+    return x, y, z
+
+
+def project(point, camera_distance=450, focal_length=500):
+    x, y, z = point
+    scale = focal_length / (z + camera_distance)
+    return x * scale, y * scale
+
+
+vertices, triangles = make_torus(120, 50, 24, 12)
+angle = 0
+
+
+def draw_frame():
+    global angle
+    pen.clear()
+    turned = [rotate(v, angle, angle * 0.7) for v in vertices]
+    flat = [project(v) for v in turned]
+    for a, b, c in triangles:
+        pen.penup()
+        pen.goto(flat[a])
+        pen.pendown()
+        pen.goto(flat[b])
+        pen.goto(flat[c])
+        pen.goto(flat[a])
+    screen.update()
+    angle += 0.03
+    screen.ontimer(draw_frame, 20)
+
+
+draw_frame()
+turtle.done()</code></pre>
+            <p>Look at what's going on in there. <code>make_torus</code> walks around two circles at once (angle &theta;
+                around the big ring, angle &phi; around the tube) to place the vertices. Then it joins each little patch
+                of four neighbouring vertices with <b>two triangles</b>. That's the quad-to-triangle split from above,
+                done by hand! With 24 rings and 12 sides, you get 24 &times; 12 &times; 2 = <b>576 triangles</b>. Try
+                changing those numbers. Fewer triangles gives you a chunky, retro, PlayStation-style doughnut, and more
+                gives you a smoother one. Keep the <code>project</code> function in mind, because it comes back later.
+            </p>
+        </section>
+
+        <section>
+            <h2>How Textures Get Wrapped Onto Triangles</h2>
+            <figure>
+                <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/UV_mapping.PNG"
+                    alt="A texture applied to a triangle and a sphere using UV coordinates" width="438">
+                <figcaption>UV mapping in action: three UV coordinates are given to the triangle's corners, and the
+                    sphere's are worked out from latitude and longitude.<br>(Image: Simeon87, Wikimedia Commons)
+                </figcaption>
+            </figure>
+            <p>A mesh on its own is just grey geometry. The colour, the brick, the grass, the pixel-art face: all of
+                that comes from a flat 2D image called a <b>texture</b>, wrapped onto the 3D surface. The trick that
+                makes it work is called <b>UV mapping</b>.</p>
+            <p>Every vertex gets two extra numbers, <b>(<i>u</i>, <i>v</i>)</b>, which say where that corner sits on the
+                texture image. The letters are <i>u</i> and <i>v</i> because <i>x</i>, <i>y</i> and <i>z</i> are already
+                taken by 3D space. <i>u</i> runs left to right across the image and <i>v</i> runs up and down, both from
+                0 to 1. So a triangle in 3D space has a matching "shadow" triangle drawn on the flat image, and the
+                texture on that patch gets stretched onto the 3D face.</p>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/UVMapping.png?width=700"
+                    alt="A checkered texture on a sphere with and without UV mapping" width="600">
+                <figcaption>A checkerboard on a sphere. With UV mapping, the squares follow the surface.<br>(Image:
+                    Wikimedia Commons)</figcaption>
+            </figure>
+            <h3>The barycentric payoff</h3>
+            <p>So how does the GPU know which texture pixel (a <b>texel</b>) belongs to a screen pixel in the
+                <em>middle</em> of the triangle? Remember those barycentric coordinates? If a pixel sits at weights
+                (&alpha;, &beta;, &gamma;) inside the triangle, its texture coordinate is simply</p>
+            <p align="center">(<i>u</i>, <i>v</i>) = &alpha;(<i>u</i><sub>A</sub>, <i>v</i><sub>A</sub>) +
+                &beta;(<i>u</i><sub>B</sub>, <i>v</i><sub>B</sub>) + &gamma;(<i>u</i><sub>C</sub>, <i>v</i><sub>C</sub>)
+            </p>
+            <p>And this is exactly where the triangle wins again. Because a triangle is flat, mapping it from texture
+                space to 3D space is an <b>affine map</b>: straight lines stay straight, ratios along a line are kept,
+                and every point has <b>one unique answer</b>. Give a flat triangle three UV coordinates and the whole
+                interior is completely determined, with no guessing. With a quad, four UV corners might not fit any
+                single affine map, and a non-flat quad can't even be unwrapped onto paper without tearing or squashing.
+                Three corners, one plane, one answer.</p>
+            <h3>Why old games had wobbly textures</h3>
+            <p>One more detail, and if you grew up on the original PlayStation you've definitely seen it. Interpolating
+                (<i>u</i>, <i>v</i>) linearly <em>across the screen</em> is actually slightly wrong, because perspective
+                squashes faraway parts of a triangle. To do it properly you interpolate <i>u</i>/<i>z</i>,
+                <i>v</i>/<i>z</i> and 1/<i>z</i> linearly, then divide at each pixel. This is called
+                <b>perspective-correct texture mapping</b>. The PS1 skipped that division to save time, which is why
+                textures on its floors and walls seemed to warp and swim as you moved. That famous wobble is literally a
+                missing division!</p>
+        </section>
+
+        <section>
+            <h2>Minecraft's Blocky Heroes and the Journey to Your Screen</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/Cube_Representative_UV_Unwrapping.png?width=700"
+                    alt="A cube unfolded into a flat cross-shaped net for texturing" width="560">
+                <figcaption>A cube unwrapped into a flat net. Minecraft skins use this same idea for every body
+                    part.<br>(Image: Wikimedia Commons)</figcaption>
+            </figure>
+            <p>Now to my favourite example, because it shows <em>all</em> of these ideas in the simplest form possible.
+                Minecraft's characters are made almost entirely of <b>cuboids</b>, which are just stretched boxes. Steve
+                is six of them, measured in skin pixels:</p>
+            <table border="1" cellpadding="6">
+                <tr>
+                    <th>Body part</th>
+                    <th>Size (pixels)</th>
+                    <th>Faces</th>
+                    <th>Triangles</th>
+                </tr>
+                <tr>
+                    <td>Head</td>
+                    <td>8 &times; 8 &times; 8</td>
+                    <td>6</td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td>Body</td>
+                    <td>8 &times; 12 &times; 4</td>
+                    <td>6</td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td>Each arm (&times;2)</td>
+                    <td>4 &times; 12 &times; 4</td>
+                    <td>6</td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td>Each leg (&times;2)</td>
+                    <td>4 &times; 12 &times; 4</td>
+                    <td>6</td>
+                    <td>12</td>
+                </tr>
+                <tr>
+                    <td><b>Total</b></td>
+                    <td></td>
+                    <td><b>36</b></td>
+                    <td><b>72</b></td>
+                </tr>
+            </table>
+            <p>That's it! Every rectangular face is a quad, and the game splits each quad into <b>two triangles</b>
+                before the GPU draws it. So the inner model of Steve is just <b>72 triangles</b>. The outer "overlay"
+                layer (hats, jackets, sleeves) is a second, slightly bigger set of boxes, which doubles it to 144.
+                Compare that with the tens of thousands of triangles in a modern game character. Minecraft's whole art
+                style comes from deliberately keeping the mesh tiny.</p>
+            <p>The <b>skin</b> is a 64 &times; 64 pixel image (64 &times; 32 in older versions). It's laid out as the
+                unfolded nets of those six boxes, just like the cube net above. Each face's UV coordinates point at a
+                rectangle in that image. The game also uses <b>nearest-neighbour</b> texture sampling: instead of
+                blending neighbouring texels together, it just grabs the closest one. That's why every pixel on Steve's
+                face stays a crisp little square, even right up close.</p>
+            <p>Even the animation is pure trigonometry. When a mob walks, the game rotates each leg box about its hip
+                using a cosine of how far it has walked. In the classic code it's roughly <i>angle</i> = cos(0.6662
+                &times; <i>s</i>) &times; 1.4 &times; <i>a</i>, where <i>s</i> is distance travelled and <i>a</i> is how
+                fast you're moving. The other leg is shifted by &pi;, so they swing in opposite directions. That's the
+                whole walk cycle: one cosine!</p>
+
+            <h3>From the world to the viewport</h3>
+            <figure>
+                <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/ViewFrustum.svg?width=600"
+                    alt="Diagram of a view frustum with near, top and right planes labelled" width="480">
+                <figcaption>The view frustum: only triangles inside this truncated pyramid get drawn.<br>(Image:
+                    MithrandirMage, Wikimedia Commons)</figcaption>
+            </figure>
+            <p>So how do those 72 triangles end up as pixels on your monitor? Every vertex goes through a chain of
+                matrix multiplications:</p>
+            <ol>
+                <li><b>Model space to world space:</b> the model matrix places, rotates and scales the mesh, for example
+                    swinging Steve's leg with that cosine and then moving him to his spot in the world.</li>
+                <li><b>World space to view space:</b> the view matrix moves everything so the camera sits at the origin
+                    looking down one axis. Mathematically the camera never moves. The whole world moves around it!</li>
+                <li><b>View space to clip space:</b> the projection matrix sets up perspective, using the field of view.
+                    Minecraft's "Normal" FOV is 70&deg;.</li>
+                <li><b>Perspective divide:</b> divide <i>x</i> and <i>y</i> by depth, so faraway things shrink.</li>
+                <li><b>Viewport transform:</b> scale the result to your window's actual pixel coordinates.</li>
+            </ol>
+            <p>The heart of it is the perspective divide. With <i>f</i> = 1 / tan(FOV / 2), a point at (<i>x</i>,
+                <i>y</i>, <i>z</i>) in front of the camera lands at</p>
+            <p align="center"><i>x</i>&prime; = <i>f</i> &middot; <i>x</i> / <i>z</i> &nbsp;&nbsp;&nbsp;&nbsp;
+                <i>y</i>&prime; = <i>f</i> &middot; <i>y</i> / <i>z</i></p>
+            <p>That's similar triangles, the same geometry you learned in school! And it's exactly what the
+                <code>project</code> function in our turtle program does:
+                <code>scale = focal_length / (z + camera_distance)</code>. You've already written a tiny rendering
+                pipeline.</p>
+            <figure>
+                <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/Pyramid_of_vision.svg?width=600"
+                    alt="An object projected onto a screen inside a pyramid of vision" width="420">
+                <figcaption>The pyramid of vision: rays from the eye through the screen decide where every vertex
+                    lands.<br>(Image: Konrad Conrad, Wikimedia Commons)</figcaption>
+            </figure>
+            <p>A few more neat tricks keep it fast. Triangles completely outside the <b>view frustum</b> are thrown away
+                (that's <em>frustum culling</em>). Triangles facing away from you are skipped using the sign of a cross
+                product (<em>back-face culling</em>), which removes roughly half of every closed mesh for free. A
+                <b>depth buffer</b> stores the nearest <i>z</i> at every pixel, so a creeper behind a wall doesn't get
+                drawn on top of it. Finally the surviving triangles are <b>rasterised</b>: every pixel inside gets its
+                barycentric weights, looks up its UV, grabs its texel, and lights up.</p>
+
+            <h3>Infographic: Minecraft Through the Eyes of the Maths</h3>
+            <p>Here's everything from this page in one place, using pictures from the game itself. Each row pairs
+                something you've seen in Minecraft with the geometry that makes it work.</p>
+            <table border="1" cellpadding="8">
+                <tr>
+                    <th>Part</th>
+                    <th>In the game</th>
+                    <th>The maths behind it</th>
+                </tr>
+                <tr>
+                    <td><b>1</b><br>The mesh</td>
+                    <td><img src="https://minecraft.wiki/images/Steve_%28classic%29_JE6.png"
+                            alt="Steve, the default Minecraft player character" width="150"></td>
+                    <td>6 cuboids &times; 6 faces = <b>36 quads</b>.<br>Each quad is split into 2 triangles, so 36
+                        &times; 2 = <b>72 triangles</b>.<br>The head is 8 &times; 8 &times; 8, the body is 8 &times; 12
+                        &times; 4, and each limb is 4 &times; 12 &times; 4 skin pixels.</td>
+                </tr>
+                <tr>
+                    <td><b>2</b><br>The texture</td>
+                    <td><img src="https://minecraft.wiki/images/Steve_%28classic_texture%29_JE6.png"
+                            alt="Steve's flat 64 by 64 pixel skin texture" width="192"></td>
+                    <td>The whole character is painted on one <b>64 &times; 64</b> image. Each face's corners have
+                        (<i>u</i>, <i>v</i>) coordinates that point to a rectangle in this image.</td>
+                </tr>
+                <tr>
+                    <td><b>3</b><br>The UV map</td>
+                    <td><img src="https://minecraft.wiki/images/Skintemplate.png"
+                            alt="Colour-coded Minecraft skin template with each face labelled" width="290"></td>
+                    <td>Every body part is a <b>cube net</b> unfolded flat: top, bottom, front, back, left and right.
+                        Barycentric interpolation fills in every pixel between the corners.</td>
+                </tr>
+                <tr>
+                    <td><b>4</b><br>The second layer</td>
+                    <td><img src="https://minecraft.wiki/images/1_8_texturemap_redux.png"
+                            alt="Skin texture map showing the outer layer regions" width="290"></td>
+                    <td>Hats, jackets and sleeves are a second set of slightly bigger boxes. That's another 72
+                        triangles, so <b>144</b> in total. Transparent texels let the inner layer show through.</td>
+                </tr>
+                <tr>
+                    <td><b>5</b><br>Same mesh, new texture</td>
+                    <td><img src="https://minecraft.wiki/images/Friends.png"
+                            alt="The nine default Minecraft player skins standing side by side" width="290"></td>
+                    <td>All nine default characters share the <b>same geometry</b> (except for the slimmer 3-pixel arms
+                        on the slim model). Only the texture changes. Swapping a 64 &times; 64 image is far cheaper than
+                        building a new mesh!</td>
+                </tr>
+                <tr>
+                    <td><b>6</b><br>The camera</td>
+                    <td><img src="https://minecraft.wiki/images/World_generation_debug_info_explanation.png"
+                            alt="The Minecraft debug screen showing coordinates and facing direction" width="290"></td>
+                    <td>The debug screen (F3) shows your <b>XYZ position</b> and the direction you're <b>facing</b>.
+                        These are exactly the numbers that build the <b>view matrix</b>, which moves the whole world so
+                        the camera sits at the origin.</td>
+                </tr>
+                <tr>
+                    <td><b>7</b><br>Perspective</td>
+                    <td><img src="https://minecraft.wiki/images/Overworld_1.18.png"
+                            alt="A wide view of Minecraft terrain stretching into the distance" width="290"></td>
+                    <td>Every block is the same size, yet faraway hills look tiny. That's the perspective divide
+                        <i>x</i>&prime; = <i>f</i>&middot;<i>x</i>/<i>z</i> at work. Your <b>render distance</b> acts
+                        like the far plane of the view frustum, and anything beyond it isn't drawn at all.</td>
+                </tr>
+            </table>
+            <p><small>Minecraft images: Minecraft Wiki. Minecraft content &copy; Mojang Studios, used under the
+                    Minecraft Usage Guidelines.</small></p>
+        </section>
+
+        <section>
+            <h2>Conclusion</h2>
+            <p>Triangles win because geometry is on their side. Three points always make a flat plane, every triangle is
+                convex, any polygon splits into <i>n</i> &minus; 2 of them, and barycentric coordinates give each point
+                inside a unique set of weights. That uniqueness is what lets textures, colours and lighting slide
+                smoothly across every face. Minecraft takes this to its simplest extreme: 72 triangles, a 64 &times; 64
+                skin, a cosine for walking, and a projection matrix with a 70&deg; field of view, and somehow that adds
+                up to one of the most recognisable characters ever.</p>
+            <p>So next time you're playing, picture the wireframe underneath. Then open up that turtle program, swap the
+                torus for your own shape (a cube, a pyramid, maybe a little blocky Steve), and watch your own triangles
+                spin. Have fun!</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Images from Wikimedia Commons under their respective licences. Minecraft images from the Minecraft Wiki,
+            &copy; Mojang Studios. Interactive demo from the three.js examples.</p>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+
+</body>
+
+</html>

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Feel: The Invisible Tricks That Make Platformers Feel Amazing</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="navbarscript.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30" height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages" class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30" height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Game Feel: The Invisible Tricks That Make Platformers Feel Amazing</h1>
+        <p><em>Coyote time, jump buffers, cheating gravity, and cameras that see the future.</em></p>
+    </header>
+
+    <main class="description">
+
+        <section>
+            <h2>The Game Is Secretly on Your Side</h2>
+            <p>Have you ever run off the edge of a platform, hit jump a split second too late, and <em>still</em> made
+                it? Or mashed jump just before landing and bounced straight back up, as if the game read your mind? That
+                wasn't luck, and it wasn't your amazing reflexes either (sorry!). The game was quietly bending its own
+                rules to help you.</p>
+            <p>Game designers call this <b>game feel</b>: the hard-to-describe sense that a character is a joy to
+                control. A lot of it comes down to tiny, invisible <b>quality-of-life</b> mechanics that almost nobody
+                notices until they're missing. Take them out of a game and it suddenly feels stiff, unfair and "floaty",
+                even though every rule is technically correct. Put them back and the exact same level feels tight and
+                responsive.</p>
+            <p>I love these tricks because they show something every game designer has to learn. <b>Players don't
+                    experience your physics engine. They experience their own intentions.</b> A good platformer is
+                designed to do what the player <em>meant</em>, not exactly what they pressed. Let's go through the best
+                ones, with the numbers behind them.</p>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/SuperTux_forrest_level.png?width=800"
+                    alt="A colourful 2D platformer level with a penguin character in a forest" width="700">
+                <figcaption>A classic 2D platformer (SuperTux). Every jump here is quietly helped by the tricks
+                    below.<br>(Image: Wikimedia Commons, GPL)</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2>Coyote Time: Running on Thin Air</h2>
+            <figure>
+                <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/2009-Coyote-Yosemite.jpg?width=500"
+                    alt="A real coyote standing in the snow" width="320">
+                <figcaption>The mechanic's namesake. Real coyotes, luckily, can't run on air.<br>(Image: Yathin S
+                    Krishnappa, Wikimedia Commons, CC BY-SA)</figcaption>
+            </figure>
+            <p>Remember the cartoon coyote who chases the roadrunner off a cliff, keeps running on thin air, and only
+                falls once he looks down? That's exactly what <b>coyote time</b> is. After your character walks off a
+                ledge, the game keeps letting you jump for a tiny window, even though you're technically already in the
+                air.</p>
+            <p>Why is this needed? Humans are slow. It takes us a noticeable fraction of a second to see something and
+                react, and at 60 frames per second a platformer is checking "are you on the ground?" every 16.7
+                milliseconds. If you press jump just 2 or 3 frames after your feet leave the edge, a strict game says
+                "you're falling, no jump", and you die feeling cheated. From your point of view you pressed it
+                <em>at</em> the edge. The game is technically right, and it feels completely wrong.</p>
+            <p>The fix is just a countdown timer. Typical windows are around <b>0.1 seconds</b> (about 6 frames at 60
+                fps), sometimes stretching up to 0.2:</p>
+            <pre><code>COYOTE_TIME = 0.1
+
+if on_ground:
+    coyote_timer = COYOTE_TIME
+else:
+    coyote_timer -= delta_time
+
+if jump_pressed and coyote_timer &gt; 0:
+    velocity_y = JUMP_SPEED
+    coyote_timer = 0</code></pre>
+            <p>That last line matters: once you've used the jump, the timer is set to zero so you can't jump a second
+                time in mid-air. Celeste is famous for this kind of generosity. Its creator, Maddy Thorson, wrote about
+                it as one of a whole list of "forgiveness" tricks that tilt the timing a tiny bit in the player's
+                favour, so the game feels kind even though it's very hard.</p>
+        </section>
+
+        <section>
+            <h2>Jump Buffering: Remembering What You Meant</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/Computer_keyboard_US.svg?width=800"
+                    alt="A full US layout computer keyboard" width="700">
+                <figcaption>That long key at the bottom has probably taken more abuse than any other key in gaming
+                    history.<br>(Image: Wikimedia Commons)</figcaption>
+            </figure>
+            <p>Coyote time forgives you for being <em>late</em>. <b>Jump buffering</b> forgives you for being
+                <em>early</em>. Picture yourself falling towards a platform, desperate to bounce off it the moment you
+                land. You hit space a few frames before your feet touch down. A strict game sees "jump pressed, not on
+                the ground", ignores it, and then you land and just stand there. Infuriating!</p>
+            <p>With a jump buffer, the game <b>remembers</b> your press for a short window. If you touch the ground
+                while that memory is still fresh, it fires the jump on the exact frame you land:</p>
+            <pre><code>BUFFER_TIME = 0.1
+
+if jump_pressed:
+    buffer_timer = BUFFER_TIME
+else:
+    buffer_timer -= delta_time
+
+if buffer_timer &gt; 0 and (on_ground or coyote_timer &gt; 0):
+    velocity_y = JUMP_SPEED
+    buffer_timer = 0
+    coyote_timer = 0</code></pre>
+            <p>Notice how nicely the two timers fit together. Coyote time stretches the window <em>after</em> you leave
+                the ground, and the buffer stretches it <em>before</em> you land. Together they turn a single-frame
+                target into a window of roughly 12 frames. Same level, same physics, but now the game is testing your
+                <b>planning</b> instead of whether you can hit one exact frame. That's what makes chaining jumps feel
+                smooth and rhythmic instead of like a fight with the controls.</p>
+        </section>
+
+        <section>
+            <h2>Hold to Jump Higher: Variable Jump Height</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/Ideal_projectile_motion_for_different_angles.svg?width=800"
+                    alt="Parabolic arcs of projectiles launched at different angles" width="640">
+                <figcaption>Ideal projectile arcs. Every jump in a platformer starts life as one of these parabolas,
+                    before designers start bending it.<br>(Image: Wikimedia Commons)</figcaption>
+            </figure>
+            <p>Tap the button and Mario does a little hop. Hold it and he soars. This is <b>variable jump height</b>,
+                and it gives you a whole range of jumps from one button. Your thumb works like an analogue stick for
+                height, and suddenly a single button can carry a lot of skill.</p>
+            <p>To see how it works, start with ordinary school physics. Jump with upward speed <i>v</i><sub>0</sub>
+                against gravity <i>g</i>, and you rise until your speed hits zero. The peak height is</p>
+            <p align="center"><i>h</i> = <i>v</i><sub>0</sub><sup>2</sup> / (2<i>g</i>)</p>
+            <p>Here's a brilliant trick I picked up from Kyle Pittman's GDC 2016 talk <em>Building a Better Jump</em>.
+                Designers don't actually think in "speed" and "gravity". They think <b>"I want this jump to be 4 tiles
+                    high and reach its peak in 0.4 seconds."</b> So flip the equations around! If the jump reaches
+                height <i>h</i> after time <i>t</i><sub>h</sub>:</p>
+            <p align="center"><i>v</i><sub>0</sub> = 2<i>h</i> / <i>t</i><sub>h</sub> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                <i>g</i> = 2<i>h</i> / <i>t</i><sub>h</sub><sup>2</sup></p>
+            <p>Now the designer picks the two numbers they actually care about, and the physics just follows. Lovely!
+            </p>
+            <h3>Making the button matter</h3>
+            <p>There are two common ways to make holding the button count. The simplest is to <b>cut your upward
+                    speed</b> the moment you let go:</p>
+            <pre><code>if jump_released and velocity_y &gt; 0:
+    velocity_y = velocity_y * 0.5</code></pre>
+            <p>Since height grows with the <em>square</em> of speed, halving your speed at release cuts the rest of your
+                climb to a <b>quarter</b>. That's a sharp, satisfying response to letting go. The other approach is to
+                switch to a much <b>stronger gravity</b> once the button is released, so you curve over sooner. Either
+                way, how long you hold the button controls how high you go.</p>
+        </section>
+
+        <section>
+            <h2>Cheating Gravity at the Top and on the Way Down</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/ParabolicWaterTrajectory.jpg?width=800"
+                    alt="Streams of water forming smooth parabolic arcs" width="600">
+                <figcaption>Real-world parabolas, perfectly symmetric. Great for fountains, terrible for
+                    platformers.<br>(Image: Wikimedia Commons)</figcaption>
+            </figure>
+            <p>A real parabola is symmetric: it takes exactly as long to come down as to go up. Oddly enough, that makes
+                jumps feel <b>floaty</b>, like you're on the Moon. Lots of platformers quietly break the symmetry:</p>
+            <ul>
+                <li><b>Heavier falling:</b> once you start coming down, multiply gravity by something like 2. The fall
+                    time for a drop of height <i>h</i> is &radic;(2<i>h</i> / <i>g</i>), so doubling gravity makes the
+                    fall about 1.41 times faster. The jump feels snappy and weighty instead of drifting.</li>
+                <li><b>Apex hang:</b> Celeste does something lovely here. If you're still holding jump near the very top
+                    of your arc, where your vertical speed is close to zero, gravity is <b>halved</b>. You hang in the
+                    air for an extra moment, which gives you time to line up your landing.</li>
+            </ul>
+            <p>So the "parabola" you're actually riding is two different half-parabolas stuck together, with a gently
+                flattened section at the top. It's completely unrealistic and it feels <em>fantastic</em>.</p>
+        </section>
+
+        <section>
+            <h2>Corner Correction: Not Bonking Your Head</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/SuperTux_forrest_level2.png"
+                    alt="A platformer level with blocks and ledges overhead" width="640">
+                <figcaption>Overhead blocks everywhere. Clip one by a single pixel and corner correction quietly slides
+                    you past.<br>(Image: Wikimedia Commons, GPL)</figcaption>
+            </figure>
+            <p>Here's one you've definitely benefited from without knowing. You jump upward and your head clips the very
+                corner of a block by just a pixel or two. Strict collision would stop you dead and drop you back down.
+                <b>Corner correction</b> spots that the overlap is tiny and simply nudges you sideways around the
+                corner, so your jump keeps going.</p>
+            <pre><code>if hit_ceiling and overlap_with_corner &lt;= 4:
+    position_x += push_direction * overlap_with_corner
+    keep_rising()</code></pre>
+            <p>Celeste uses it for upward jumps, and has a cousin of it for dashes: dash sideways into a ledge you
+                <em>almost</em> cleared and it pops you up on top. Mathematically you're just checking how far two
+                rectangles overlap. But the result is that the game seems to understand what you were aiming for.</p>
+        </section>
+
+        <section>
+            <h2>The Camera That Looks Ahead</h2>
+            <figure>
+                <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/SuperTux_0.5.2dev_Forest_World.png?width=800"
+                    alt="A wide side-scrolling forest level in a 2D platformer" width="700">
+                <figcaption>A side-scrolling level. Notice how much room you want to see in front of you compared with
+                    behind.<br>(Image: Wikimedia Commons, GPL)</figcaption>
+            </figure>
+            <p>In a side-scroller, the camera is basically your eyes, and a lazy camera that just keeps the character
+                dead centre has a big problem. When you're running right, half the screen shows where you've already
+                <em>been</em>. Enemies and pits pop in from the edge with no warning.</p>
+            <p>The fix is <b>camera lookahead</b>: the camera aims at a point <em>in front</em> of the player, in the
+                direction they're facing or moving:</p>
+            <p align="center">target<sub><i>x</i></sub> = player<sub><i>x</i></sub> + <i>d</i> &middot; facing</p>
+            <p>where <i>d</i> is the lookahead distance and <i>facing</i> is +1 or &minus;1. Some games make <i>d</i>
+                grow with speed, so the faster you run the further ahead you see.</p>
+            <h3>The smoothing maths</h3>
+            <p>If the camera snapped straight to that target, it would whip across the screen every time you turned
+                around, which is nauseating! So it <b>eases</b> towards it instead. The classic approach closes a fixed
+                fraction of the remaining gap every frame. To keep it smooth whatever the frame rate, the frame-rate
+                independent version is:</p>
+            <p align="center">camera &larr; camera + (target &minus; camera) &middot; (1 &minus;
+                <i>e</i><sup>&minus;<i>k</i>&Delta;<i>t</i></sup>)</p>
+            <p>This is <b>exponential decay</b>: the distance between the camera and its target shrinks by a factor of
+                <i>e</i><sup>&minus;<i>k</i>&Delta;<i>t</i></sup> each frame, so the camera glides quickly at first and
+                then gently settles. A bigger <i>k</i> makes it snappier and a smaller <i>k</i> makes it lazier.</p>
+            <h3>Windows, snapping and more</h3>
+            <p>Designers stack even more tricks on top. A <b>camera window</b> (or dead zone) lets the player move
+                freely inside a box in the middle of the screen, and the camera only scrolls when they push against its
+                edge. That stops tiny movements from jiggling the whole screen. Many classic platformers also use
+                <b>platform snapping</b> for the vertical axis: the camera doesn't follow every jump up and down, and
+                only moves vertically once you <em>land</em> on a new height. That keeps the screen calm while you're
+                mid-air. Itay Keren's GDC 2015 talk <em>Scroll Back: The Theory and Practice of Cameras in
+                    Side-Scrollers</em> catalogues dozens of these techniques. If this section made you excited, go and
+                watch it!</p>
+        </section>
+
+        <section>
+            <h2>Conclusion</h2>
+            <p>None of these mechanics show up in a trailer, and you'll never see "now with coyote time!" on the back of
+                a box. But they're the difference between a platformer you put down after ten minutes and one you play
+                until 3 a.m. Coyote time forgives you for being late, jump buffering for being early, and variable jump
+                height lets your thumb decide how high you go. Asymmetric gravity makes the fall feel heavy, corner
+                correction slides you past pixel-perfect bonks, and a lookahead camera shows you what's coming before
+                you get there.</p>
+            <blockquote>The best controls aren't the most physically accurate ones. They're the ones that do what the
+                player <em>meant</em>.</blockquote>
+            <p>So next time a game feels amazing to control, try to catch it in the act. Walk off a ledge and jump late.
+                Press jump just before landing. Tap and hold and watch your arc change. And if you're making your own
+                game, add these one by one and feel the difference each makes. It's honestly one of the most satisfying
+                things you can do as a designer. Have fun!</p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>Images from Wikimedia Commons under their respective licences. SuperTux screenshots are from the free and
+            open-source SuperTux project.</p>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+
+</body>
+
+</html>

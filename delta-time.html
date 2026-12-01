@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset = "utf-8">
+        <title>Delta Time: Why Your Game Doesn't Run Faster on a Better Computer</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="styles.css">
+        <script src="navbarscript.js"></script>
+        <script src="delta-time.js"></script>
+</head>
+    <body>
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30" height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages" class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30" height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Delta Time: Why Your Game Doesn't Run Faster on a Better Computer</h1>
+        <p><em>Frames, seconds, and one tiny multiplication that keeps every game fair.</em></p>
+    </header>
+
+    <main class="description">
+
+        <section>
+            <h2>The Games That Ran Too Fast</h2>
+            <p>Here's a bit of history I absolutely love. Back in the 1980s and 90s, lots of PCs had a button on the
+                front labelled <b>Turbo</b>. You'd think it made the computer faster. Its real job was the opposite:
+                switching turbo off <b>slowed the computer down</b>. Why would anyone want that? Because many older
+                games were written for one particular speed of processor. Run them on a newer, faster machine and
+                everything sped up. Enemies zoomed across the screen and the game became unplayable.</p>
+            <p>Even <em>Space Invaders</em> (1978) has this baked in. The arcade hardware moved the aliens one at a time,
+                so the more you shot, the fewer there were to move, and the faster the survivors marched. That famous
+                speed-up as you clear the wave wasn't planned at first. It was the hardware! Players loved it, so it
+                stayed.</p>
+            <p>Modern games run on everything from phones to monster gaming PCs, and they all play at the same speed.
+                The trick that makes that possible is called <b>delta time</b>, and it's a single multiplication. Let's
+                see why we need it.</p>
+        </section>
+
+        <section>
+            <h2>Frames: How a Game Moves</h2>
+            <p>A game is a loop. Many times a second it reads your controls, moves everything a little bit, and draws a
+                new picture called a <b>frame</b>. The number of frames per second is the <b>frame rate</b> (fps).</p>
+            <p>The simplest way to move a character is "move 5 pixels every frame". Sounds fine, until you check what
+                that means on different computers:</p>
+            <table>
+                <caption>Moving 5 pixels every frame</caption>
+                <thead>
+                    <tr>
+                        <th>Frame rate</th>
+                        <th>Time per frame</th>
+                        <th>Distance per second</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>30 fps</td><td>33.3 ms</td><td>150 pixels</td></tr>
+                    <tr><td>60 fps</td><td>16.7 ms</td><td>300 pixels</td></tr>
+                    <tr><td>144 fps</td><td>6.9 ms</td><td>720 pixels</td></tr>
+                </tbody>
+            </table>
+            <p>The player with the fast gaming PC moves almost <b>five times faster</b> than the player on an old
+                laptop. In a race, that's the whole game decided by hardware. Not fair at all!</p>
+        </section>
+
+        <section>
+            <h2>Enter Delta Time</h2>
+            <p>In maths, the Greek letter delta (&Delta;) means "change in". So <b>delta time</b>, written &Delta;<i>t</i>,
+                is simply the <b>change in time</b> since the last frame:</p>
+            <p align="center">&Delta;<i>t</i> = time now &minus; time of the last frame</p>
+            <p>The fix is to stop thinking in "pixels per frame" and start thinking in <b>pixels per second</b>, which is
+                what speed really is. Every frame, multiply the speed by how much time actually passed:</p>
+            <p align="center">position = position + speed &times; &Delta;<i>t</i></p>
+            <p>It's the same <i>distance = speed &times; time</i> you learned at school! Let's try it with a speed of 300
+                pixels per second:</p>
+            <table>
+                <caption>Moving at 300 pixels per second using delta time</caption>
+                <thead>
+                    <tr>
+                        <th>Frame rate</th>
+                        <th>&Delta;<i>t</i></th>
+                        <th>Distance per frame</th>
+                        <th>Distance per second</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>30 fps</td><td>0.0333 s</td><td>10 pixels</td><td>300 pixels</td></tr>
+                    <tr><td>60 fps</td><td>0.0167 s</td><td>5 pixels</td><td>300 pixels</td></tr>
+                    <tr><td>144 fps</td><td>0.0069 s</td><td>2.08 pixels</td><td>300 pixels</td></tr>
+                </tbody>
+            </table>
+            <p>Look at that last column. <b>Exactly the same speed on every computer.</b> The slow machine takes bigger
+                steps less often, and the fast machine takes tiny steps very often, but they cover the same ground every
+                second. The fast machine just looks smoother. Here's what the game loop looks like:</p>
+            <pre><code>last_time = now()
+
+while game_running:
+    current_time = now()
+    delta_time = current_time - last_time
+    last_time = current_time
+
+    player_x = player_x + SPEED * delta_time
+    draw_frame()</code></pre>
+        </section>
+
+        <section>
+            <h2>Try It Yourself: The Delta Time Calculator</h2>
+            <p>Pick a frame rate and a speed, and compare what happens with and without delta time. Try 30, then 144,
+                and watch which number stays the same.</p>
+            <div class="testing">
+                <label for="fps">Frame rate (frames per second):</label>
+                <input class="field" type="number" id="fps" name="fps" min="1" max="240" step="1" value="60">
+
+                <label for="speed">Speed (pixels per second):</label>
+                <input class="field" type="number" id="speed" name="speed" min="1" max="2000" step="1" value="300">
+
+                <button id="calculate">Calculate</button>
+                <p id="output">Press Calculate to see the results.</p>
+            </div>
+        </section>
+
+        <section>
+            <h2>Measuring the Gap</h2>
+            <p>Delta time isn't only for games. Any time you want to know "how long did that take?", you take the time
+                after, subtract the time before, and the difference is your delta. Here's the same idea in Python,
+                timing how long a function takes to run:</p>
+            <figure>
+                <img class="wide" src="deltatime.png" alt="Python code that measures how long is_prime(15) takes using time() before and after">
+                <figcaption>Record <code>t0</code>, run the code, record <code>t1</code>. Then
+                    <code>deltaTime = t1 - t0</code>. A game does exactly this once every frame.</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2>Where Delta Time Gets Tricky</h2>
+            <p>Delta time solves the big problem, but game developers have found some sneaky edge cases, and these are
+                my favourite part:</p>
+            <ul>
+                <li><b>Lag spikes:</b> if the game freezes for a whole second, the next &Delta;<i>t</i> is huge, and
+                    your character takes one giant leap, straight through a wall! Most games <b>clamp</b> delta time to
+                    a maximum (something like 0.1 seconds) so one slow frame can't teleport you.</li>
+                <li><b>Gravity and jumps:</b> when speed keeps changing, as it does when you fall, adding things up in
+                    steps of &Delta;<i>t</i> gives slightly different answers at different frame rates. In <em>Quake
+                        III Arena</em>, players discovered that running at exactly 125 fps let them jump a little higher,
+                    thanks to the way the numbers were rounded. Speedrunners and pros used it on purpose!</li>
+                <li><b>Online games:</b> packets from other players arrive at uneven times. Games use the time since
+                    the last update to guess where everyone is now: last position + velocity &times; time since the
+                    update. That's delta time again, keeping other players moving smoothly between updates.</li>
+            </ul>
+            <h3>The fixed timestep</h3>
+            <p>To make physics behave exactly the same on every machine, many engines run it on a <b>fixed
+                    timestep</b>. The game collects real time in an "accumulator", then runs the physics in equal,
+                fixed-size steps until it's caught up:</p>
+            <pre><code>STEP = 0.02
+accumulator = accumulator + delta_time
+
+while accumulator &gt;= STEP:
+    update_physics(STEP)
+    accumulator = accumulator - STEP</code></pre>
+            <p>Unity does this with its <code>FixedUpdate</code>, which runs every 0.02 seconds (50 times a second) by
+                default. Glenn Fiedler's classic article <em>Fix Your Timestep!</em> explains the whole technique, and
+                if this section got you excited, it's well worth a read. You'll even see delta time in action on the
+                <a href="game-feel.html">Game Feel</a> page, where coyote time counts down with
+                <code>coyote_timer -= delta_time</code>.</p>
+        </section>
+
+        <section>
+            <h2>Conclusion</h2>
+            <p>Delta time is one of those ideas that sounds technical and turns out to be primary-school maths:
+                distance equals speed times time. Measure how much time passed since the last frame, multiply, and
+                suddenly your game runs at the same speed on a phone, a laptop and a top-end gaming PC. Clamp it so lag
+                can't teleport you, give physics a fixed step, and you've got the backbone of nearly every modern game.
+            </p>
+            <blockquote>Don't move things every frame. Move them every second, and let the frames share the
+                work.</blockquote>
+            <p>So next time you play a game on a friend's much faster computer and everything feels exactly the same,
+                you'll know why. And if you ever write your own game loop, multiply by delta time from day one. Your
+                future self will thank you. Have fun!</p>
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <title>Computer Randomness: How a Machine Fakes a Dice Roll</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        var seed = 1;
+        function getSeed() {
+            if (document.getElementById("CustomSeed").value != "")
+            {
+                return parseInt(document.getElementById("CustomSeed").value);
+            }
+            else if (document.getElementById('3').checked) {
+                return 3;
+            }
+            else if (document.getElementById('5').checked) {
+                return 5;
+            }
+            return 1;
+        }
+        function random() {
+            let next = seed * 16807 % 2147483647;
+            seed = next;
+            return next;
+        }
+        function Generator() {
+            let number = random();
+            document.getElementById('Numbers').innerHTML += "  " + "New Number: " + number;
+            document.getElementById('DiceRoll').innerHTML = (1 + number%6);
+        }
+        function resetGenerator() {
+            seed = getSeed();
+            document.getElementById('Numbers').innerHTML = " ";
+            document.getElementById('CustomSeed').value = "";
+        }
+    </script>
+    <script src="navbarscript.js"></script>
+</head>
+
+<body>
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30"
+                        height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages"
+                        class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30"
+                        height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Computer Randomness: How a Machine That Can't Roll Dice Fakes It Perfectly</h1>
+        <p><em>Seeds, modular arithmetic, and the reason your favourite world seed might feel repetitive.</em></p>
+    </header>
+
+    <main class="description">
+
+        <section>
+            <h2>Your Computer Is Lying to You (Nicely)</h2>
+            <p>Think about every random moment from your childhood games. The critical hit that saved a boss fight. The
+                shiny Pok&eacute;mon that appeared out of nowhere. The Tetris piece you <em>desperately</em> needed that
+                never came. It all felt like luck. But here's the secret I love telling people: <b>none of it was
+                    random</b>. Not one bit.</p>
+            <p>A computer is a <b>deterministic</b> machine. Give it the same instructions and the same starting values,
+                and it will do exactly the same thing every single time. It has no coin to flip and no dice to roll. So
+                how does a game surprise you? It <em>fakes</em> it, using a little formula that spits out numbers which
+                only <b>look</b> random. These formulas are called <b>pseudo-random number generators</b>, or PRNGs for
+                short, and the maths inside them is surprisingly beautiful.</p>
+        </section>
+
+        <section>
+            <h2>Everything Starts With a Seed</h2>
+            <p>Every PRNG needs a starting number called the <b>seed</b>. The generator feeds the seed into its formula
+                to get the first number, feeds <em>that</em> number back in to get the second, and keeps going forever.
+                Each number is built from the one before it, like a chain.</p>
+            <p>This has a wonderful side effect: <b>the same seed always gives the same chain</b>. That's exactly why
+                you can share a Minecraft seed with a friend and you'll both spawn in the same world. It's also why
+                speedrunners study "RNG manipulation": if you know how a game picks its seed, you can predict the
+                "random" events before they happen. Most games pick a seed from something that changes all the time,
+                like the current time down to the millisecond, so every play feels different.</p>
+        </section>
+
+        <section>
+            <h2>The Linear Congruential Generator</h2>
+            <p>The oldest and most famous PRNG is the <b>linear congruential generator</b> (LCG). It first appeared in
+                the 1950s and it is still everywhere today, because the whole thing fits on one line:</p>
+            <figure>
+                <img src="squence.png" alt="The LCG formula: X n plus 1 equals a times X n plus c, mod m">
+                <figcaption>The LCG recurrence. Multiply, add, then take the remainder.</figcaption>
+            </figure>
+            <p>Here <i>X</i><sub><i>n</i></sub> is the current number (the very first one is the seed), <i>a</i> is
+                the <b>multiplier</b>, <i>c</i> is the <b>increment</b> and <i>m</i> is the <b>modulus</b>. The "mod"
+                part is my favourite bit. It means "divide by <i>m</i> and keep only the remainder", which is the same
+                maths as a clock wrapping round from 12 back to 1. No matter how big <i>aX</i> + <i>c</i> gets, the
+                answer always lands between 0 and <i>m</i> &minus; 1.</p>
+
+            <h3>Let's run one by hand</h3>
+            <p>Let's pick tiny numbers so we can do it in our heads: <i>a</i> = 5, <i>c</i> = 3, <i>m</i> = 16, and a
+                seed of 7.</p>
+            <table>
+                <caption>The first few steps of X<sub>n+1</sub> = (5X<sub>n</sub> + 3) mod 16</caption>
+                <thead>
+                    <tr>
+                        <th>n</th>
+                        <th>X<sub>n</sub></th>
+                        <th>5X<sub>n</sub> + 3</th>
+                        <th>Remainder after dividing by 16</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>0</td>
+                        <td>7</td>
+                        <td>38</td>
+                        <td>6</td>
+                    </tr>
+                    <tr>
+                        <td>1</td>
+                        <td>6</td>
+                        <td>33</td>
+                        <td>1</td>
+                    </tr>
+                    <tr>
+                        <td>2</td>
+                        <td>1</td>
+                        <td>8</td>
+                        <td>8</td>
+                    </tr>
+                    <tr>
+                        <td>3</td>
+                        <td>8</td>
+                        <td>43</td>
+                        <td>11</td>
+                    </tr>
+                    <tr>
+                        <td>4</td>
+                        <td>11</td>
+                        <td>58</td>
+                        <td>10</td>
+                    </tr>
+                    <tr>
+                        <td>5</td>
+                        <td>10</td>
+                        <td>53</td>
+                        <td>5</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>Keep going and you get the whole sequence:</p>
+            <p align="center"><b>7, 6, 1, 8, 11, 10, 5, 12, 15, 14, 9, 0, 3, 2, 13, 4,</b> 7, 6, 1, ...</p>
+            <p>Look at that! It visits <b>every number from 0 to 15 exactly once</b> before coming back to 7 and
+                repeating. The length of the loop is called the <b>period</b>, and an LCG can never have a period longer
+                than <i>m</i>, because there are only <i>m</i> possible remainders. Ours hits the maximum, and that's no
+                accident. The <b>Hull&ndash;Dobell theorem</b> says an LCG with <i>c</i> &ne; 0 gets the full period
+                exactly when:</p>
+            <ol>
+                <li><i>c</i> and <i>m</i> share no common factors (3 and 16: yes!),</li>
+                <li><i>a</i> &minus; 1 is divisible by every prime factor of <i>m</i> (4 is divisible by 2: yes!),</li>
+                <li><i>a</i> &minus; 1 is divisible by 4 if <i>m</i> is (4 is divisible by 4: yes!).</li>
+            </ol>
+            <p>Real generators use the same idea, just with enormous numbers so the loop is far too long for you to
+                ever notice it repeating. Here are the constants Microsoft's C/C++ compiler uses for its
+                <code>rand()</code> function:
+            </p>
+            <figure>
+                <img class="wide" src="values.png"
+                    alt="Microsoft Visual C/C++ LCG constants: m is 2 to the 31, a is 214013, c is 2531011">
+                <figcaption>Microsoft Visual C/C++: <i>m</i> = 2<sup>31</sup>, <i>a</i> = 214013, <i>c</i> =
+                    2531011. That's a loop of over two billion numbers.</figcaption>
+            </figure>
+        </section>
+
+        <section>
+            <h2>Try It Yourself: The Minimal Standard Generator</h2>
+            <p>The generator below is a famous LCG called the <b>Park&ndash;Miller "minimal standard"</b> generator.
+                Stephen Park and Keith Miller recommended it in 1988 as a simple generator that everyone could trust:
+            </p>
+            <p align="center"><i>X</i><sub><i>n</i>+1</sub> = 16807 &middot; <i>X</i><sub><i>n</i></sub> mod
+                (2<sup>31</sup> &minus; 1)</p>
+            <p>Notice that <i>c</i> = 0 here, so there's no adding step at all. Instead the modulus,
+                2<sup>31</sup> &minus; 1 = 2,147,483,647, is a <b>prime number</b>, and that is what keeps the sequence
+                long. One fun consequence: the seed can <b>never be 0</b>. Zero times anything is zero, so the
+                generator would get stuck outputting 0 forever!</p>
+            <p>Pick a seed and press <b>Generator</b> a few times. Then press <b>Reset</b> and do it again. You'll get
+                exactly the same "random" numbers, every time. With a seed of 1, the first two are always 16807 and
+                282475249.</p>
+            <div class="testing">
+                <h2>Try the number generator</h2>
+                <form>
+                    <p>Seed:</p>
+
+                    <label for="1">1</label>
+                    <input type="radio" id="1" value="1" name="seed" checked onchange="resetGenerator()">
+
+                    <label for="3">3</label>
+                    <input type="radio" id="3" value="3" name="seed" onchange="resetGenerator()">
+
+                    <label for="5">5</label>
+                    <input type="radio" id="5" value="5" name="seed" onchange="resetGenerator()">
+
+                    <br>
+                    <label for="CustomSeed">Or alternatively use a custom seed value:</label>
+                    <input type="text" id="CustomSeed">
+
+                    <button type=button onclick="Generator()">Generator</button>
+                    <button type=button onclick="resetGenerator()">Reset</button><br>
+
+                    <div id="Numbers"></div>
+                </form>
+            </div>
+            <p>Dice Roll using <em>1 + X<sub>n</sub>%6:</em> <b id="DiceRoll">...waiting</b></p>
+        </section>
+
+        <section>
+            <h2>When Fake Randomness Gets Caught</h2>
+            <p>LCGs are fast and simple, but they have weaknesses, and spotting them is half the fun. Go back to our
+                hand-made sequence and look only at whether each number is odd or even:</p>
+            <p align="center">7, 6, 1, 8, 11, 10, 5, 12 ... &nbsp;&rarr;&nbsp; <b>odd, even, odd, even, odd, even, odd,
+                    even</b> ...</p>
+            <p>Oops! The last bit flips back and forth perfectly. When <i>m</i> is a power of 2, the <b>low bits</b> of
+                an LCG have very short loops, which is why careful libraries throw them away. Microsoft's
+                <code>rand()</code> only hands you the top bits of its state for exactly this reason.
+            </p>
+            <p>The most infamous failure is <b>RANDU</b>, an LCG that IBM computers used in the 1960s. It looked fine
+                one number at a time. But if you took its numbers in groups of three and plotted them as points in a
+                cube, every single point landed on just <b>15 flat planes</b>. Scientists had been running simulations
+                on it for years! It's a brilliant reminder that "looks random" and "is good enough" are not the same
+                thing.</p>
+        </section>
+
+        <section>
+            <h2>PCG: An LCG With a Twist</h2>
+            <p>So do we throw LCGs away? Nope! In 2014, Melissa O'Neill at Harvey Mudd College had a lovely idea. Keep
+                the fast LCG running in the background, but <b>never show its raw state</b>. Instead, scramble it on
+                the way out. She called it the <b>permuted congruential generator</b>, or PCG.</p>
+            <figure>
+                <img class="wide" src="PCG.png" alt="C code for the PCG32 random number generator">
+                <figcaption>PCG32 in C. The line with <code>multiplier</code> and <code>increment</code> is a plain
+                    LCG. Everything after it is the scramble.</figcaption>
+            </figure>
+            <p>Look closely at <code>pcg32()</code>. The state moves forward with the usual
+                <code>state * multiplier + increment</code>. Then the old state gets <b>xor-shifted</b> (mixed with a
+                shifted copy of itself), and finally the result is <b>rotated</b> by an amount chosen by the state's own
+                top 5 bits. Because the rotation depends on the number itself, those weak, predictable low bits get
+                buried. The result passes tough statistical test suites while staying tiny and fast, and the NumPy
+                library for Python now uses a PCG generator by default.
+            </p>
+        </section>
+
+        <section>
+            <h2>Conclusion</h2>
+            <p>Every dice roll, loot drop and shuffled playlist you've ever enjoyed came from a chain of numbers, each
+                one calculated from the last with a multiply, an add and a remainder. A good seed makes it feel
+                unpredictable, a good choice of constants makes the loop enormous, and a clever scramble like PCG hides
+                the patterns. It's not real randomness, but it's close enough to fool all of us.</p>
+            <blockquote>A computer can't roll dice. It just does maths so well that you can't tell the
+                difference.</blockquote>
+            <p>So next time a game gives you exactly the item you wanted, remember: somewhere there was a seed, and the
+                maths just happened to be on your side. Now go and try writing your own LCG. Pick an <i>a</i>,
+                <i>c</i> and <i>m</i> that pass the Hull&ndash;Dobell test and watch it visit every number. It's oddly
+                satisfying!
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>LCG formula, constants table and PCG code images from Wikipedia.</p>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for
+            everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+
+</body>
+
+</html>

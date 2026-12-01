@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perlin Noise: The Maths Behind Every Minecraft Mountain</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="navbarscript.js"></script>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <ul class="nav-list">
+            <li class="nav-item">
+                <a href="index.html"><img src="home.svg" alt="Home" title="Home" class="navicons" width="30"
+                        height="30"></a>
+            </li>
+            <li class="nav-item">
+                <a href="#" id="pages-toggle"><img src="bookClosed.svg" alt="Browse pages" title="Browse pages"
+                        class="navicons" id="book-icon" width="30" height="30"></a>
+                <ul class="page-menu" id="pages-menu">
+                    <li><a href="randomness.html">Computer Randomness</a></li>
+                    <li><a href="delta-time.html">Delta Time</a></li>
+                    <li><a href="hashing.html">Hashing</a></li>
+                    <li><a href="perlin-noise.html">Perlin Noise</a></li>
+                    <li><a href="3d-meshes.html">3D Meshes</a></li>
+                    <li><a href="game-feel.html">Game Feel</a></li>
+                    <li><a href="form.html">Forum</a></li>
+                </ul>
+            </li>
+            <li class="nav-item">
+                <a href="form.html"><img src="forum.svg" alt="Forum" title="Forum" class="navicons" width="30"
+                        height="30"></a>
+            </li>
+        </ul>
+    </nav>
+
+    <header>
+        <h1>Perlin Noise: The Beautiful Maths Hiding Inside Every Minecraft Mountain</h1>
+        <p><em>Smooth randomness, dot products, and one very clever polynomial.</em></p>
+    </header>
+
+    <main class="description">
+
+        <section>
+            <h2>A World From a Single Number</h2>
+            <p>Think back to the first time you typed a seed into Minecraft and hit <b>Create New World</b>. A few
+                seconds later you were standing on a beach, staring at a mountain range nobody had ever seen before.
+                Nobody built it and nobody drew it. It was <b>calculated</b>! And the function doing most of the heavy
+                lifting has a name that every maths lover should know: <b>Perlin noise</b>.</p>
+            <p>Here's the problem it solves. If you ask a computer for random numbers and turn each one into a pixel,
+                you get TV static. Every value ignores its neighbours, so you get chaos instead of anything that looks
+                like nature. Real hills and clouds are random <em>and</em> smooth at the same time: a point on a
+                hillside is about as high as the point next to it. Perlin noise produces exactly that, randomness that
+                changes gradually. It's my favourite example of a few lines of maths making something that feels alive.
+            </p>
+            <figure>
+                <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/Perlin_noise.jpg"
+                    alt="A grey cloudy texture of two-dimensional Perlin noise" width="320">
+                <figcaption>Two-dimensional Perlin noise. No harsh jumps anywhere, just rolling light and
+                    dark.<br>(Image: Reedbeta, Wikimedia Commons, CC BY-SA 3.0)</figcaption>
+            </figure>
+            <p>Ken Perlin came up with it in 1983. He'd worked on the computer graphics for Disney's <em>Tron</em> and
+                was fed up with how clean and "machine-like" CGI looked. He published the technique in 1985 in a paper
+                called <em>An Image Synthesizer</em>, and in 1997 it won him an <b>Academy Award for Technical
+                    Achievement</b>. Yes, an Oscar, for a noise function! Let's see how it works.</p>
+        </section>
+
+        <section>
+            <h2>Try It First: The Noisy Terrain Sandbox</h2>
+            <p>Before any equations, have a play with it! The sandbox below, called <b>Noisy</b>, builds a whole 3D
+                landscape live in your browser and lets you fly over it. Under the hood it uses <b>simplex noise</b>,
+                the faster successor Ken Perlin invented in 2001 (more on that further down). It's built from exactly
+                the same ingredients as Perlin noise, so every control in it maps straight onto the maths on this page.
+                Click inside the sandbox first, then use <b>W, A, S, D</b> to move, the <b>mouse wheel</b> to zoom,
+                <b>left-drag</b> to pan and <b>right-drag</b> to rotate the camera. Here are some things to try:</p>
+            <ul>
+                <li>Open <b>Terrain Generation</b>, find the <b>Mountains</b> layer and drag <b>Octaves</b> from 8 down
+                    to 1. The jagged peaks melt into smooth, rolling blobs. Slide it back up and watch the detail return
+                    one layer at a time. That's octave stacking, Step 4 below, happening right in front of you.</li>
+                <li>Play with <b>Persistence</b> and <b>Lacunarity</b>. They're the <i>p</i> and <i>L</i> from the fBm
+                    formula further down! Higher persistence makes each extra octave count for more, so the ground gets
+                    bumpier. Higher lacunarity packs finer detail into each octave, so the slopes get sharper.</li>
+                <li>Type a new number into a <b>Seed</b> box. You get completely different land, but with the same
+                    overall character. Same recipe, different random arrows.</li>
+                <li>Tick <b>Invert</b> and every valley becomes a ridge. It's the same noise, just flipped upside
+                    down.</li>
+                <li>Look at <b>Mixing</b>. The sandbox blends two noise layers, <b>Mountains</b> and <b>Hills</b>, and
+                    uses the mountain height to decide which one wins. Keep that in mind, because Notch did something
+                    very similar in Minecraft!</li>
+                <li>Turn up <b>Warping</b> strength. This bends the coordinates before the noise is sampled, so straight,
+                    repetitive features twist into swirls.</li>
+                <li>Under <b>Render</b>, switch <b>Geometry</b> from Surface to <b>Boxes</b> and the smooth land turns
+                    into columns of blocks. Looks familiar, doesn't it?</li>
+            </ul>
+            <iframe src="https://mooss.github.io/noisy/" width="760" height="560"
+                title="Noisy terrain sandbox"></iframe>
+            <p><small>Demo: <a href="https://mooss.github.io/noisy/">"Noisy"</a>, an interactive procedural terrain
+                    sandbox by mooss, hosted on GitHub Pages. A huge thank you for building such a fun way to see noise
+                    turn into landscapes!</small></p>
+        </section>
+
+            <section>
+                <h2>Building Perlin Noise From Scratch</h2>
+                <p>This is the part I love most, because there's nothing mysterious about it once you see the steps. To
+                    keep
+                    things simple we'll build the 2D version.</p>
+
+                <h3>Step 1: Lay down a grid and give every corner an arrow</h3>
+                <p>Picture an infinite grid of squares, with a corner at every point where <em>x</em> and <em>y</em> are
+                    whole numbers. At each corner we attach a random unit vector called a <b>gradient</b>. "Random" here
+                    really means <em>pseudo</em>-random: we hash the corner's coordinates through a shuffled table of
+                    the
+                    numbers 0 to 255, so the same corner always gets the same arrow. That's why a seed always gives you
+                    the
+                    same world.</p>
+                <figure>
+                    <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/PerlinNoiseGradientGrid.png?width=700"
+                        alt="A grid of points, each with a randomly pointing arrow" width="600">
+                    <figcaption>A grid of random gradient vectors, one at every lattice point.<br>(Image: Wikimedia
+                        Commons,
+                        Category: Perlin noise)</figcaption>
+                </figure>
+
+                <h3>Step 2: Dot products with the four corners</h3>
+                <p>Now pick any point <em>P</em> that you want a noise value for. Work out which square it falls in.
+                    Then,
+                    for each of the four corners, draw an <b>offset vector</b> from that corner to <em>P</em> and take
+                    its
+                    dot product with the corner's gradient:</p>
+                <p align="center"><i>n</i><sub>corner</sub> = <b>g</b><sub>corner</sub> &middot; (<b>P</b> &minus;
+                    <b>corner</b>)
+                </p>
+                <p>This is the clever bit! If <em>P</em> sits in the direction the arrow points, the dot product is
+                    positive
+                    and we get a bump. If it sits behind the arrow, it's negative and we get a dip. And right on top of
+                    a
+                    grid corner the offset is the zero vector, so <b>Perlin noise is always exactly 0 at the integer
+                        points</b>. All the interesting stuff happens in between.</p>
+                <figure>
+                    <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/PerlinNoiseDotProducts.png?width=700"
+                        alt="Coloured patches showing the dot product of each point with its nearest gradient"
+                        width="600">
+                    <figcaption>Each point's dot product with its nearest corner's gradient. Every corner creates its
+                        own
+                        little hill and valley.<br>(Image: Wikimedia Commons)</figcaption>
+                </figure>
+
+                <h3>Step 3: Blend them with a fade curve</h3>
+                <p>We have four numbers and need one. Let <i>u</i> and <i>v</i> be the fractional parts of <em>P</em>'s
+                    coordinates (how far across the square it is). You could just blend the four values linearly, but
+                    then
+                    the slope would suddenly change at every grid line and you'd see ugly creases. So Perlin first
+                    pushes
+                    <i>u</i> and <i>v</i> through a <b>fade</b> curve. His improved 2002 version uses this quintic:
+                </p>
+                <p align="center"><i>f</i>(<i>t</i>) = 6<i>t</i><sup>5</sup> &minus; 15<i>t</i><sup>4</sup> +
+                    10<i>t</i><sup>3</sup></p>
+                <p>Check this yourself, it's lovely. <i>f</i>(0) = 0 and <i>f</i>(1) = 1. Differentiate and
+                    <i>f</i>&prime;(<i>t</i>) = 30<i>t</i><sup>2</sup>(<i>t</i> &minus; 1)<sup>2</sup>, which is zero at
+                    both ends. Differentiate again and <i>f</i>&Prime;(<i>t</i>) = 60<i>t</i>(2<i>t</i> &minus;
+                    1)(<i>t</i>
+                    &minus; 1), which is <em>also</em> zero at both ends. So the first <b>and</b> second derivatives
+                    match
+                    across every cell border, and that's why there are no creases anywhere. The original 1985 version
+                    used
+                    3<i>t</i><sup>2</sup> &minus; 2<i>t</i><sup>3</sup>, which only smooths the first derivative. The
+                    upgrade got rid of the faint grid artefacts people could spot in lighting.
+                </p>
+                <p>Finally we interpolate: first along <i>x</i>, then along <i>y</i>:</p>
+                <p align="center">noise = lerp( lerp(<i>n</i><sub>00</sub>, <i>n</i><sub>10</sub>, <i>f</i>(<i>u</i>)),
+                    lerp(<i>n</i><sub>01</sub>, <i>n</i><sub>11</sub>, <i>f</i>(<i>u</i>)), <i>f</i>(<i>v</i>) )</p>
+                <figure>
+                    <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/PerlinNoiseInterpolated.png?width=700"
+                        alt="The final smoothly interpolated Perlin noise" width="600">
+                    <figcaption>After the fade and interpolation: smooth, continuous Perlin noise.<br>(Image: Wikimedia
+                        Commons)</figcaption>
+                </figure>
+
+                <h3>Step 4: Stack octaves for real detail</h3>
+                <p>A single layer of noise looks like soft blobs. Nature has detail at every scale: mountains carry
+                    hills,
+                    hills carry rocks, rocks carry bumps. So we add several copies of the noise together, each one at
+                    <b>double the frequency</b> and <b>half the amplitude</b> of the last one. This is called
+                    <em>fractal
+                        Brownian motion</em>, or fBm:
+                </p>
+                <p align="center">fBm(<b>P</b>) = &Sigma;<sub><i>i</i>=0</sub><sup><i>k</i></sup>
+                    &nbsp;<i>p</i><sup><i>i</i></sup> &middot; noise(<i>L</i><sup><i>i</i></sup> <b>P</b>)</p>
+                <p>Here <i>L</i> (the <b>lacunarity</b>) is usually 2 and <i>p</i> (the <b>persistence</b>) is usually
+                    0.5.
+                    It's a geometric series, so the total amplitude stays bounded however many octaves you add. Here's
+                    the
+                    whole thing as pseudocode:</p>
+                <pre><code>function perlin(x, y):
+    xi, yi = floor(x), floor(y)
+    u, v   = x - xi, y - yi
+
+    n00 = dot(gradient(xi,     yi    ), (u,     v    ))
+    n10 = dot(gradient(xi + 1, yi    ), (u - 1, v    ))
+    n01 = dot(gradient(xi,     yi + 1), (u,     v - 1))
+    n11 = dot(gradient(xi + 1, yi + 1), (u - 1, v - 1))
+
+    fu, fv = fade(u), fade(v)
+    return lerp(lerp(n00, n10, fu), lerp(n01, n11, fu), fv)
+
+function fade(t):
+    return t * t * t * (t * (t * 6 - 15) + 10)</code></pre>
+                <p>That's it! About a dozen lines, and you've got the function that shaped half the procedural worlds
+                    you've
+                    ever explored.</p>
+            </section>
+
+            <section>
+                <h2>Where Perlin Noise Shows Up</h2>
+                <figure>
+                    <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/Terragen_render.jpg?width=800"
+                        alt="A computer generated landscape with mountains and water" width="700">
+                    <figcaption>A landscape rendered in Terragen, where noise-based heightmaps turn into
+                        mountains.<br>(Image: Wikimedia Commons)</figcaption>
+                </figure>
+                <p>Once you know what Perlin noise looks like, you'll start seeing it everywhere. The most famous use is
+                    <b>terrain</b>. Treat the noise value at (<i>x</i>, <i>z</i>) as a height, stack a few octaves, and
+                    you
+                    get a heightmap of rolling hills that goes on forever. You never have to store it, because you can
+                    recalculate any piece of it whenever you need it.
+                </p>
+                <p>It goes way beyond landscapes, though:</p>
+                <table class="noise-uses">
+                    <tbody>
+                    <tr>
+                        <td class="noise-thumb-cell"><img class="noise-thumb" src="noise-clouds.gif" width="130" height="130" alt="Animated white clouds slowly changing shape against a blue sky" title="3D Perlin noise, sliding through time"></td>
+                        <td><b>Clouds, smoke and fire:</b> animate the noise by sliding through a third dimension (time), and a still texture starts drifting and flickering.</td>
+                    </tr>
+                    <tr>
+                        <td class="noise-thumb-cell"><img class="noise-thumb" src="noise-marble.png" width="130" height="130" alt="White marble with dark grey veins twisting from top to bottom" title="sin(x + 5 &middot; fBm(x, y))"></td>
+                        <td><b>Marble:</b> feed noise into a sine wave, something like sin(<i>x</i> + 5&middot;fBm(<i>x</i>, <i>y</i>)), and straight stripes twist into veined stone. This was one of Perlin's original 1985 showpieces!</td>
+                    </tr>
+                    <tr>
+                        <td class="noise-thumb-cell"><img class="noise-thumb" src="noise-wood.png" width="130" height="130" alt="Light brown wood with wobbly darker growth rings" title="Distance from the centre, plus noise, fractional part only"></td>
+                        <td><b>Wood grain:</b> take the distance from a centre line, add a bit of noise, and keep only the fractional part. You get growth rings that wobble like a real tree trunk.</td>
+                    </tr>
+                    <tr>
+                        <td class="noise-thumb-cell"><img class="noise-thumb" src="noise-lava.gif" width="130" height="130" alt="Animated glowing orange lava cracks flowing across a dark crust" title="Scrolling Perlin noise"></td>
+                        <td><b>Water and lava:</b> scrolling noise makes ripples and flowing surfaces that never visibly repeat.</td>
+                    </tr>
+                    <tr>
+                        <td class="noise-thumb-cell"><img class="noise-thumb" src="noise-shake.gif" width="130" height="130" alt="Two scrolling graphs: plain random numbers jump jaggedly, while 1D Perlin noise rolls in a smooth wave" title="Top: plain random numbers. Bottom: 1D Perlin noise"></td>
+                        <td><b>Camera shake and animation:</b> 1D noise gives smooth, organic wobble for screen shake, idle breathing, or a flickering torch. Plain random numbers would just jitter. Compare the two lines in the graph: which one would you rather have shaking your screen?</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <p><small>All five example graphics above were generated with Perlin noise especially for this
+                        page.</small></p>
+                <figure>
+                    <img class="wide" src="https://commons.wikimedia.org/wiki/Special:FilePath/Fractal_fire.jpg?width=800"
+                        alt="Fire-like texture generated with fractal noise" width="600">
+                    <figcaption>Fractal noise coloured to look like fire. Same maths, different palette!<br>(Image:
+                        Wikimedia Commons, Category: Perlin noise)</figcaption>
+                </figure>
+                <h3>Perlin noise you can hear!</h3>
+                <p>Here's a use people often forget: <b>sound</b>. A sound is just a list of numbers, the speaker's
+                    position
+                    measured thousands of times a second. So anything that makes smooth random numbers can make sound
+                    effects too, and Perlin noise does it in two ways:</p>
+                <ul>
+                    <li><b>As the waveform itself.</b> Sample Perlin noise fast enough (dozens of grid cells per second)
+                        and
+                        the speaker follows the curve directly. Stack a few octaves and you get a deep, rolling rumble,
+                        perfect for a cave.</li>
+                    <li><b>As a controller.</b> Use slow Perlin noise to steer another sound: its volume, its pitch, or
+                        how
+                        muffled it is. Wind needs gusts that rise and fall naturally, and ocean waves need swells that
+                        never
+                        repeat exactly. Plain random numbers would make the sound jitter and click, but Perlin noise
+                        makes
+                        it drift smoothly, like the real thing.</li>
+                </ul>
+                <p>Every preset below was generated from 1D Perlin noise, with the same fade curve and octaves as the
+                    maths
+                    above. Each press of the button plays the next one, and after the last it loops back to the start.
+                    Can you guess which technique made each
+                    sound?
+                </p>
+                <audio id="perlinPlayer" controls></audio>
+                <br>
+                <button id="nextSoundButton">Play the next Perlin sound</button>
+                <p>Now playing: <b id="soundName">nothing yet, press the button!</b></p>
+                <script> <!-- I could've put the script atop but I didn't think it was necessary lol -->
+                    var soundFiles = ["perlin-wind.wav", "perlin-ocean.wav", "perlin-cave-rumble.wav", "perlin-portal-hum.wav"];
+                    var soundNames = [
+                        "Howling wind (Perlin noise bending the pitch of the whistle and the strength of the gusts)",
+                        "Ocean waves (Perlin noise varying when each wave crashes and how big it is)",
+                        "Cave rumble (Perlin noise used directly as the waveform)",
+                        "Portal hum (Perlin noise bending the pitch of a tone)"
+                    ];
+                    var currentSound = -1;
+
+                    function playNextSound()
+                    {
+                        var player = document.getElementById("perlinPlayer");
+
+                        currentSound = (currentSound + 1) % soundFiles.length;
+                        player.src = soundFiles[currentSound];
+                        player.play();
+                        document.getElementById("soundName").innerHTML = (currentSound + 1) + " of " + soundFiles.length + ": " + soundNames[currentSound];
+                    }
+
+                    document.getElementById("nextSoundButton").addEventListener("click", playNextSound);
+                </script>
+
+                <p>What makes it so useful is that it's <b>deterministic</b>, <b>continuous</b> and <b>cheap</b>. Same
+                    input, same output, every single time. No storage, no artist painting every square metre. That's
+                    exactly
+                    why it became the go-to tool in demoscene productions and games, where memory used to be tiny.
+                    Perlin
+                    also went on to create <b>simplex noise</b> in 2001. It uses triangles (in 2D) instead of squares,
+                    so it
+                    scales much better to higher dimensions.</p>
+            </section>
+
+            <section>
+                <h2>How Mojang Used Perlin Noise to Build Minecraft</h2>
+                <figure>
+                    <img class="medium" src="https://commons.wikimedia.org/wiki/Special:FilePath/PerlinNoise2D1x2x4x8x16x32x64x128x.png"
+                        alt="Perlin noise with eight octaves layered together" width="400">
+                    <figcaption>Eight octaves of Perlin noise stacked together. Layers like this sit underneath every
+                        Minecraft world.<br>(Image: Wikimedia Commons)</figcaption>
+                </figure>
+                <p>Now for the best part! Back in 2011, Notch wrote a blog post called <em>Terrain generation, Part
+                        1</em>
+                    that explained how Minecraft's worlds were made. The earliest versions used a 2D heightmap. That's
+                    simple, but a heightmap can only give one height per column, so you can't get overhangs, floating
+                    islands or caves cutting under cliffs. Minecraft's terrain looked flat and boring.</p>
+                <p>So he switched to <b>3D Perlin noise</b> and changed what the number <em>means</em>. Instead of a
+                    height,
+                    the noise value at (<i>x</i>, <i>y</i>, <i>z</i>) became a <b>density</b>. If the density is below
+                    zero,
+                    the block is air. If it's zero or above, it's solid ground. To make sure the bottom of the world was
+                    solid and the sky was empty, he added a term based on height (offset by the water level) to every
+                    sample. Low points get pushed towards solid and high points towards air, while the noise carves
+                    overhangs and arches right on the boundary. He also blended several noise fields together, using one
+                    field to decide how to mix the other two, which gave the terrain a lot more variety.</p>
+                <p>There was a performance problem, though. Evaluating 3D noise for every block in every chunk was far
+                    too
+                    slow. The fix was pure maths: sample the noise on a <b>coarse grid</b> and <b>linearly
+                        interpolate</b>
+                    the values in between. Most blocks never touch the noise function at all; they're filled in by
+                    interpolation. It's the same "compute a few points, blend the rest" idea that's inside Perlin noise
+                    itself.</p>
+                <p>And here's a legendary side effect: the <b>Far Lands</b>! In older versions, if you travelled about
+                    12.5
+                    million blocks from spawn, the numbers fed into the noise got so large that the calculation
+                    overflowed.
+                    The terrain turned into huge, swiss-cheese walls of stone stretching into the sky. A precision bug
+                    turned into one of the most famous places in gaming.</p>
+                <h3>Minecraft today: the multi-noise system</h3>
+                <p>In 2021, the <b>Caves &amp; Cliffs Part II</b> update (version 1.18) completely rebuilt world
+                    generation,
+                    and it's a maths lover's dream. Instead of one noise field, the Overworld now samples several
+                    independent noise maps at every position, each built from octaves of Perlin noise:</p>
+                <ul>
+                    <li><b>Continentalness:</b> how far inland you are, from deep ocean up to far inland.</li>
+                    <li><b>Erosion:</b> how flat or jagged the land wants to be.</li>
+                    <li><b>Peaks and valleys:</b> worked out from a "weirdness" noise, this one carves out ridges and
+                        river
+                        valleys.</li>
+                    <li><b>Temperature</b> and <b>humidity:</b> these mostly decide which biome you're standing in.</li>
+                </ul>
+                <p>These values go through <b>spline functions</b>, which are smooth piecewise curves tuned by the
+                    developers, to get the base height, how steep the terrain is, and how jagged the peaks are. A 3D
+                    density
+                    noise adds the overhangs on top. Then whole new families of caves (called <b>cheese</b>,
+                    <b>spaghetti</b> and <b>noodle</b> caves) are carved out by thresholding more 3D noise fields.
+                    Cheese
+                    caves are the big open pockets where the noise is low. Spaghetti and noodle caves are long, thin
+                    tunnels
+                    that follow the surfaces where a noise value is close to zero. Biomes are picked by treating six
+                    parameters (temperature, humidity, continentalness, erosion, weirdness and depth) as a point in a
+                    6-dimensional space and choosing the closest biome. Geometry deciding where your jungle goes!
+                </p>
+
+                <h3>Infographic: From a Seed to a World in Minecraft</h3>
+                <p>Here's the whole journey in pictures, straight from the game. Read it top to bottom: every row is one
+                    mathematical step, and the picture shows what that step looks like in Minecraft.</p>
+                <table border="1" cellpadding="8">
+                    <tr>
+                        <th>Step</th>
+                        <th>What it looks like</th>
+                        <th>The maths behind it</th>
+                    </tr>
+                    <tr>
+                        <td><b>1</b><br>Pick your randomness</td>
+                        <td>
+                            <img src="https://minecraft.wiki/images/RandomBitmap.png" alt="Pure random white noise"
+                                width="140">
+                            <img src="https://minecraft.wiki/images/Perlin_noise_one_octave.png"
+                                alt="One octave of smooth Perlin noise" width="140">
+                        </td>
+                        <td>Left: <b>white noise</b>. Every pixel is chosen on its own, so the result is
+                            chaos.<br>Right:
+                            <b>one octave of Perlin noise</b>. Gradients and dot products are blended with the fade
+                            curve,
+                            so neighbouring values stay close.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><b>2</b><br>Stack octaves</td>
+                        <td><img src="https://minecraft.wiki/images/Perlin_noise.png"
+                                alt="Several octaves of Perlin noise combined" width="290"></td>
+                        <td>Add layers at frequency 2<sup><i>i</i></sup> and amplitude <i>p</i><sup><i>i</i></sup>. Big
+                            shapes come from the low octaves, and the fine detail comes from the high ones.</td>
+                    </tr>
+                    <tr>
+                        <td><b>3</b><br>Height becomes density</td>
+                        <td>
+                            <img src="https://minecraft.wiki/images/Noise_router_diagram_simple_noise.png"
+                                alt="Side view of terrain built from a simple noise heightmap" width="290"><br>
+                            <img src="https://minecraft.wiki/images/Noise_router_diagram_simple_noise_%28overhangs%29.png"
+                                alt="Side view of terrain built from 3D noise, showing overhangs" width="290">
+                        </td>
+                        <td>Top: a 2D heightmap gives one height per column, so there are <b>no
+                                overhangs</b>.<br>Bottom: 3D
+                            noise is treated as <b>density</b>. A block is solid when density &ge; 0, which gives
+                            arches,
+                            cliffs and overhangs.</td>
+                    </tr>
+                    <tr>
+                        <td><b>4</b><br>Continentalness</td>
+                        <td><img src="https://minecraft.wiki/images/Beach.png"
+                                alt="A Minecraft beach where land meets ocean" width="290"></td>
+                        <td>A low-frequency noise map. Low values mean ocean and high values mean far inland, and the
+                            coastline is where it crosses the threshold. It's the same idea as the Mixing thresholds in
+                            the sandbox, where one noise value decides which kind of terrain you get.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><b>5</b><br>Erosion</td>
+                        <td><img src="https://minecraft.wiki/images/Plains.png" alt="Flat Minecraft plains" width="290">
+                        </td>
+                        <td>High erosion squashes the terrain flat into plains. Low erosion lets the mountains grow.
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><b>6</b><br>Peaks and valleys</td>
+                        <td>
+                            <img src="https://minecraft.wiki/images/Ridges_folded_diagram.png"
+                                alt="Graph of peaks and valleys calculated from weirdness" width="290"><br>
+                            <img src="https://minecraft.wiki/images/Fjord_2.png"
+                                alt="A fjord-like valley between mountains in Minecraft" width="290">
+                        </td>
+                        <td>The weirdness noise <i>W</i> is "folded" into peaks and valleys:<br><b>PV = 1 &minus; |
+                                3|<i>W</i>| &minus; 2 |</b><br>Absolute values turn a smooth wave into sharp ridges and
+                            deep
+                            valleys, which is how you get fjords like this one.</td>
+                    </tr>
+                    <tr>
+                        <td><b>7</b><br>Splines shape mountains</td>
+                        <td><img src="https://minecraft.wiki/images/Jagged_Peaks_1.18.png"
+                                alt="Snowy jagged mountain peaks in Minecraft" width="290"></td>
+                        <td>Continentalness, erosion and PV are fed into <b>spline curves</b> that output the terrain
+                            height
+                            and jaggedness. High continentalness, low erosion and high PV gives you jagged peaks above
+                            the
+                            clouds!</td>
+                    </tr>
+                    <tr>
+                        <td><b>8</b><br>Carve the caves</td>
+                        <td>
+                            <img src="https://minecraft.wiki/images/Cheese_Cave.png"
+                                alt="A huge open cheese cave in Minecraft" width="140">
+                            <img src="https://minecraft.wiki/images/Spaghetti_Cave.png"
+                                alt="A long narrow spaghetti cave in Minecraft" width="140"><br>
+                            <img src="https://minecraft.wiki/images/Noodle_Cave.png"
+                                alt="A thin noodle cave in Minecraft" width="140">
+                        </td>
+                        <td><b>Cheese caves:</b> wherever a 3D noise value drops low enough, the block turns to air,
+                            leaving
+                            huge open caverns.<br><b>Spaghetti and noodle caves:</b> air along the thin surfaces where a
+                            noise value is close to 0, which makes long winding tunnels.</td>
+                    </tr>
+                    <tr>
+                        <td><b>9</b><br>The finished world</td>
+                        <td><img src="https://minecraft.wiki/images/Overworld_1.18.png"
+                                alt="A wide view of generated Minecraft Overworld terrain" width="290"></td>
+                        <td>Every hill, coast, river and cliff here is just functions of (<i>x</i>, <i>y</i>, <i>z</i>)
+                            and
+                            the seed. Nothing was stored, everything was calculated!</td>
+                    </tr>
+                    <tr>
+                        <td><b>Bonus</b><br>When the maths breaks</td>
+                        <td><img src="https://minecraft.wiki/images/Corner_Far_Lands.png"
+                                alt="The Far Lands in an old version of Minecraft, with giant walls of stone"
+                                width="290">
+                        </td>
+                        <td>The <b>Far Lands</b> in Beta 1.7.3. About 12.5 million blocks out, the noise inputs
+                            overflowed
+                            and the terrain turned into these towering walls.</td>
+                    </tr>
+                </table>
+                <p><small>Minecraft images: Minecraft Wiki. Minecraft content &copy; Mojang Studios, used under the
+                        Minecraft Usage Guidelines.</small></p>
+            </section>
+
+            <section>
+                <h2>Conclusion</h2>
+                <p>Perlin noise takes a grid, some random arrows, a handful of dot products and one beautifully chosen
+                    polynomial, and turns them into something that looks natural. It won an Oscar, it painted clouds and
+                    marble across decades of CGI, and it built the mountains, caves and coastlines of the best-selling
+                    game
+                    of all time. Every time you spawn into a new Minecraft world, you're walking around on a smooth,
+                    continuous function that the game is evaluating just a few blocks ahead of you.</p>
+                <p>So go back to the demo above, play with it, and then try writing your own <code>perlin(x, y)</code>.
+                    Colour it blue below a threshold and green above it, and you've just generated your first island.
+                    Have
+                    fun, it's addictive!</p>
+            </section>
+
+    </main>
+
+    <footer>
+        <p>Images from Wikimedia Commons under their respective Creative Commons licences. Minecraft images from the
+            Minecraft Wiki, &copy; Mojang Studios.</p>
+        <p class="dedication">Best wishes to our beloved professor, <b>Dr. Muhammad Anwar Shahid</b>! Thank you for everything. You can email him at <a href="mailto:mshahid@sharjah.ac.ae">mshahid@sharjah.ac.ae</a>.</p>
+    </footer>
+
+</body>
+
+</html>
